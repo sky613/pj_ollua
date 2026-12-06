@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T13:49:44+00:00",
+  "title": "Design System: 쉼표 (Shimpyo)",
+  "extensions": {
+    "colorMeta": {
+      "cup-white": {
+        "role": "neutral",
+        "displayName": "Cup White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "milk-paper": {
+        "role": "neutral",
+        "displayName": "Milk Paper",
+        "canonical": "#F6F0E7",
+        "tonalRamp": [
+          "#0C0B09",
+          "#272521",
+          "#45413C",
+          "#656059",
+          "#86827A",
+          "#A9A49E",
+          "#CCC9C3",
+          "#F0EEEA"
+        ]
+      },
+      "kraft-line": {
+        "role": "neutral",
+        "displayName": "Kraft Line",
+        "canonical": "#EADFCF",
+        "tonalRamp": [
+          "#0E0B07",
+          "#29241D",
+          "#484137",
+          "#696053",
+          "#8A8174",
+          "#ACA498",
+          "#CEC8BF",
+          "#F2EEE7"
+        ]
+      },
+      "espresso-ink": {
+        "role": "neutral",
+        "displayName": "Espresso Ink",
+        "canonical": "#3B2A1E",
+        "tonalRamp": [
+          "#100A06",
+          "#2C231C",
+          "#4C3F36",
+          "#6F5D51",
+          "#917E71",
+          "#B2A297",
+          "#D3C6BE",
+          "#F6ECE6"
+        ]
+      },
+      "roast-brown": {
+        "role": "neutral",
+        "displayName": "Roast Brown",
+        "canonical": "#7A5C3E",
+        "tonalRamp": [
+          "#120902",
+          "#312212",
+          "#523D28",
+          "#775B40",
+          "#997C60",
+          "#B9A088",
+          "#D9C5B2",
+          "#FAECDE"
+        ]
+      },
+      "deep-camel": {
+        "role": "primary",
+        "displayName": "Deep Camel",
+        "canonical": "#8A6A47",
+        "tonalRamp": [
+          "#130901",
+          "#312110",
+          "#533D25",
+          "#785B3C",
+          "#9A7C5C",
+          "#BAA085",
+          "#DAC5B0",
+          "#FBECDC"
+        ]
+      },
+      "dark-roast": {
+        "role": "primary",
+        "displayName": "Dark Roast",
+        "canonical": "#6E5236",
+        "tonalRamp": [
+          "#120903",
+          "#302214",
+          "#523E2A",
+          "#765B42",
+          "#987D62",
+          "#B8A08A",
+          "#D8C5B3",
+          "#FAECDF"
+        ]
+      },
+      "camel-sleeve": {
+        "role": "secondary",
+        "displayName": "Camel Sleeve",
+        "canonical": "#C19A6B",
+        "tonalRamp": [
+          "#140800",
+          "#332109",
+          "#563C1C",
+          "#7B5A31",
+          "#9E7B51",
+          "#BD9F7D",
+          "#DDC5A9",
+          "#FDEBD7"
+        ]
+      },
+      "latte": {
+        "role": "secondary",
+        "displayName": "Latte",
+        "canonical": "#E6D3BA",
+        "tonalRamp": [
+          "#0F0A04",
+          "#2C2418",
+          "#4B4030",
+          "#6E5F4A",
+          "#90806B",
+          "#B0A391",
+          "#D2C7B9",
+          "#F5EDE3"
+        ]
+      },
+      "brick": {
+        "role": "error",
+        "displayName": "Brick",
+        "canonical": "#A4473A",
+        "tonalRamp": [
+          "#1C0201",
+          "#42140E",
+          "#6B2B22",
+          "#984438",
+          "#BE6558",
+          "#DA8E82",
+          "#F5B8AD",
+          "#FFE2DA"
+        ]
+      },
+      "bean-muted": {
+        "role": "neutral",
+        "displayName": "Bean Muted",
+        "canonical": "#7F6A57",
+        "tonalRamp": [
+          "#100A05",
+          "#2D2319",
+          "#4D3F32",
+          "#705D4C",
+          "#927E6C",
+          "#B3A292",
+          "#D4C6BA",
+          "#F7ECE3"
+        ]
+      },
+      "espresso-night": {
+        "role": "neutral",
+        "displayName": "Espresso Night (dark bg)",
+        "canonical": "#1C1511",
+        "tonalRamp": [
+          "#0D0A09",
+          "#282422",
+          "#47413D",
+          "#675F5B",
+          "#89807C",
+          "#ABA39F",
+          "#CEC8C4",
+          "#F2EDEB"
+        ]
+      },
+      "espresso-surface": {
+        "role": "neutral",
+        "displayName": "Espresso Surface (dark)",
+        "canonical": "#261D17",
+        "tonalRamp": [
+          "#0E0A08",
+          "#292420",
+          "#48403B",
+          "#695F58",
+          "#8B8079",
+          "#ACA39D",
+          "#CFC7C3",
+          "#F3EDEA"
+        ]
+      },
+      "espresso-raised": {
+        "role": "neutral",
+        "displayName": "Espresso Raised (dark)",
+        "canonical": "#31261E",
+        "tonalRamp": [
+          "#0E0A08",
+          "#2A241F",
+          "#49403A",
+          "#6A5F56",
+          "#8C8077",
+          "#ADA39B",
+          "#D0C7C1",
+          "#F3EDE9"
+        ]
+      },
+      "espresso-line": {
+        "role": "neutral",
+        "displayName": "Espresso Line (dark)",
+        "canonical": "#44362B",
+        "tonalRamp": [
+          "#0F0A07",
+          "#2B231D",
+          "#4A4037",
+          "#6C5E53",
+          "#8E7F74",
+          "#AFA299",
+          "#D1C7BF",
+          "#F5EDE7"
+        ]
+      },
+      "steamed-milk": {
+        "role": "neutral",
+        "displayName": "Steamed Milk (dark text)",
+        "canonical": "#F5EEE4",
+        "tonalRamp": [
+          "#0D0B08",
+          "#282520",
+          "#45413B",
+          "#666059",
+          "#878179",
+          "#A9A49D",
+          "#CCC8C3",
+          "#F1EEEA"
+        ]
+      },
+      "oat": {
+        "role": "neutral",
+        "displayName": "Oat (dark secondary text)",
+        "canonical": "#C9B49A",
+        "tonalRamp": [
+          "#100A04",
+          "#2D2317",
+          "#4D3F2F",
+          "#6F5E48",
+          "#917F69",
+          "#B2A28F",
+          "#D3C7B8",
+          "#F6EDE2"
+        ]
+      },
+      "honey-camel": {
+        "role": "primary",
+        "displayName": "Honey Camel (dark primaryStrong)",
+        "canonical": "#D9B88E",
+        "tonalRamp": [
+          "#120901",
+          "#31220E",
+          "#523E22",
+          "#775C38",
+          "#997D58",
+          "#B9A182",
+          "#D9C6AE",
+          "#FAECDA"
+        ]
+      },
+      "clay-rose": {
+        "role": "error",
+        "displayName": "Clay Rose (dark danger)",
+        "canonical": "#E08A76",
+        "tonalRamp": [
+          "#1B0301",
+          "#3F170F",
+          "#672F23",
+          "#914A39",
+          "#B66B59",
+          "#D39283",
+          "#F0BBAE",
+          "#FFE4DB"
+        ]
+      },
+      "mocha": {
+        "role": "secondary",
+        "displayName": "Mocha (dark coffee layer)",
+        "canonical": "#5A4434",
+        "tonalRamp": [
+          "#110905",
+          "#2E221A",
+          "#4E3E33",
+          "#725C4D",
+          "#947D6D",
+          "#B4A193",
+          "#D5C6BB",
+          "#F8ECE4"
+        ]
+      },
+      "bean-muted-night": {
+        "role": "neutral",
+        "displayName": "Bean Muted Night (dark tab inactive)",
+        "canonical": "#A08B76",
+        "tonalRamp": [
+          "#100A05",
+          "#2D2319",
+          "#4D3F31",
+          "#705E4B",
+          "#917F6C",
+          "#B2A292",
+          "#D4C7BA",
+          "#F6EDE3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "탭 화면의 큰 제목 하나."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "섹션 제목, 큰 버튼, 타이머."
+      },
+      "phase": {
+        "displayName": "Phase",
+        "purpose": "컵 위 숨 단계, 곤지곤지 동작 안내."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "리스트 행 제목, 중간 버튼, 상단 바, FAB."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "설명 문장."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "보조 설명, 기분·경로 라벨, 버튼 부제."
+      }
+    },
+    "shadows": [
+      {
+        "name": "fab-lift",
+        "value": "0 4px 8px rgba(0,0,0,0.18)",
+        "purpose": "떠 있는 '지금 숨쉬기' 버튼 전용 (RN: shadowOpacity 0.18, shadowRadius 8, offset 0/4, Android elevation 6)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "breath-phase",
+        "value": "Easing.inOut(Easing.sin), duration = phaseDurationMs",
+        "purpose": "숨쉬기 거품 원 scale 0.62 ↔ 1. 동작 줄이기에서는 opacity로 대체."
+      },
+      {
+        "name": "gonji-pulse",
+        "value": "scale 1.08 over 90ms Easing.out(quad), back to 1 over 220ms",
+        "purpose": "곤지곤지 박자 펄스. 동작 줄이기에서는 생략."
+      },
+      {
+        "name": "gonji-fist",
+        "value": "260ms Easing.inOut(quad)",
+        "purpose": "손 쥐기/펴기 전환."
+      },
+      {
+        "name": "press-feedback",
+        "value": "opacity 0.8, scale 0.99",
+        "purpose": "버튼 눌림. 카드·FAB은 opacity 0.85."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "max-content",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "화면당 하나의 주 행동. 깊은 카멜 알약, 흰 글자.",
+      "html": "<button class=\"ds-btn-primary\">홈으로</button>",
+      "css": ".ds-btn-primary { font-family: system-ui, -apple-system, sans-serif; background: #8A6A47; color: #FFFFFF; border: 1px solid #8A6A47; border-radius: 999px; min-height: 72px; padding: 24px 24px; font-size: 22px; line-height: 28px; font-weight: 700; min-width: 280px; cursor: pointer; transition: opacity .15s, transform .15s; } .ds-btn-primary:hover { opacity: .9; } .ds-btn-primary:active { opacity: .8; transform: scale(.99); } .ds-btn-primary:focus-visible { outline: 2px solid #3B2A1E; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "도구 화면의 '잠시 멈춤' 같은 보조 행동.",
+      "html": "<button class=\"ds-btn-secondary\">잠시 멈춤</button>",
+      "css": ".ds-btn-secondary { font-family: system-ui, -apple-system, sans-serif; background: #F6F0E7; color: #3B2A1E; border: 1px solid #F6F0E7; border-radius: 999px; min-height: 56px; padding: 16px 24px; font-size: 17px; line-height: 25px; font-weight: 600; cursor: pointer; transition: opacity .15s, transform .15s; } .ds-btn-secondary:hover { background: #EADFCF; } .ds-btn-secondary:active { opacity: .8; transform: scale(.99); } .ds-btn-secondary:focus-visible { outline: 2px solid #8A6A47; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "되돌릴 수 있는 가벼운 행동(지우기 등).",
+      "html": "<button class=\"ds-btn-ghost\">지우기</button>",
+      "css": ".ds-btn-ghost { font-family: system-ui, -apple-system, sans-serif; background: transparent; color: #3B2A1E; border: 1px solid #EADFCF; border-radius: 999px; min-height: 56px; padding: 16px 24px; font-size: 17px; line-height: 25px; font-weight: 600; cursor: pointer; } .ds-btn-ghost:hover { background: #F6F0E7; } .ds-btn-ghost:active { opacity: .8; } .ds-btn-ghost:focus-visible { outline: 2px solid #8A6A47; outline-offset: 3px; }"
+    },
+    {
+      "name": "Sleeve Card",
+      "kind": "card",
+      "refersTo": "card-sleeve",
+      "description": "화면의 주 행동 하나를 감싸는 카멜 슬리브 띠. 위아래 흰 접힘선, 안에는 흰 알약 버튼.",
+      "html": "<div class=\"ds-sleeve\"><span class=\"ds-seam ds-seam-top\"></span><div class=\"ds-sleeve-title\">숨쉬기</div><div class=\"ds-sleeve-body\">숨을 먼저 고르면 몸이 먼저 가라앉아요.</div><button class=\"ds-btn-light\"><span class=\"ds-btn-light-t\">숨쉬기 시작</span><span class=\"ds-btn-light-s\">1분</span></button><span class=\"ds-seam ds-seam-bottom\"></span></div>",
+      "css": ".ds-sleeve { font-family: system-ui, -apple-system, sans-serif; position: relative; overflow: hidden; background: #C19A6B; color: #3B2A1E; border-radius: 24px; padding: 24px 16px; display: flex; flex-direction: column; gap: 8px; width: 320px; } .ds-seam { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.4); } .ds-seam-top { top: 8px; } .ds-seam-bottom { bottom: 8px; } .ds-sleeve-title { font-size: 22px; line-height: 28px; font-weight: 700; } .ds-sleeve-body { font-size: 17px; line-height: 25px; } .ds-btn-light { font-family: system-ui, -apple-system, sans-serif; margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #FFFFFF; color: #3B2A1E; border: 1px solid #FFFFFF; border-radius: 999px; min-height: 72px; padding: 24px; cursor: pointer; transition: opacity .15s, transform .15s; } .ds-btn-light:hover { opacity: .92; } .ds-btn-light:active { opacity: .8; transform: scale(.99); } .ds-btn-light:focus-visible { outline: 2px solid #3B2A1E; outline-offset: 3px; } .ds-btn-light-t { font-size: 22px; line-height: 28px; font-weight: 700; } .ds-btn-light-s { font-size: 13px; line-height: 18px; opacity: .85; }"
+    },
+    {
+      "name": "Card and List Group",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "흰 바탕, 1px 크라프트 테두리, 16px 모서리. 리스트는 한 그룹 안에 hairline으로 행을 나눈다.",
+      "html": "<div class=\"ds-list\"><button class=\"ds-row\"><span class=\"ds-row-text\"><b>손 곤지곤지</b><small>진동에 맞춰 두 손을 쥐었다 펴요</small></span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#7F6A57\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg></button><button class=\"ds-row\"><span class=\"ds-row-text\"><b>명상</b><small>짧은 음성 안내로 마음을 가라앉혀요</small></span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#7F6A57\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg></button></div>",
+      "css": ".ds-list { font-family: system-ui, -apple-system, sans-serif; width: 320px; background: #FFFFFF; border: 1px solid #EADFCF; border-radius: 16px; overflow: hidden; } .ds-row { font-family: system-ui, -apple-system, sans-serif; width: 100%; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 16px; background: transparent; border: 0; text-align: left; color: #3B2A1E; cursor: pointer; } .ds-row + .ds-row { border-top: 1px solid #EADFCF; } .ds-row:hover, .ds-row:active { background: #F6F0E7; } .ds-row:focus-visible { outline: 2px solid #8A6A47; outline-offset: -2px; } .ds-row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; } .ds-row-text b { font-size: 17px; line-height: 25px; font-weight: 600; } .ds-row-text small { font-size: 13px; line-height: 18px; color: #7A5C3E; }"
+    },
+    {
+      "name": "Mood Picker",
+      "kind": "chip",
+      "refersTo": "mood-step",
+      "description": "이모지 대신 커지는 점 다섯 개. 선택 칸은 에스프레소 바탕에 카멜 점.",
+      "html": "<div class=\"ds-mood\"><button class=\"ds-mood-i\"><i style=\"width:8px;height:8px\"></i>아주 편안해요</button><button class=\"ds-mood-i\"><i style=\"width:12px;height:12px\"></i>괜찮은 편이에요</button><button class=\"ds-mood-i\"><i style=\"width:16px;height:16px\"></i>생각이 많아요</button><button class=\"ds-mood-i is-on\" aria-pressed=\"true\"><i style=\"width:20px;height:20px\"></i>긴장돼요</button><button class=\"ds-mood-i\"><i style=\"width:24px;height:24px\"></i>많이 힘들어요</button></div>",
+      "css": ".ds-mood { font-family: system-ui, -apple-system, sans-serif; display: flex; gap: 8px; width: 340px; } .ds-mood-i { font-family: system-ui, -apple-system, sans-serif; flex: 1; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px 2px; background: #FFFFFF; border: 1px solid #EADFCF; border-radius: 16px; color: #7A5C3E; font-size: 13px; line-height: 18px; word-break: keep-all; cursor: pointer; } .ds-mood-i i { display: block; border-radius: 50%; background: #E6D3BA; } .ds-mood-i:hover { background: #F6F0E7; } .ds-mood-i:focus-visible { outline: 2px solid #8A6A47; outline-offset: 2px; } .ds-mood-i.is-on { background: #3B2A1E; border-color: #3B2A1E; color: #FFFFFF; } .ds-mood-i.is-on i { background: #C19A6B; }"
+    },
+    {
+      "name": "Breath FAB",
+      "kind": "button",
+      "refersTo": "breath-fab",
+      "description": "어느 탭에서든 1탭으로 1분 숨쉬기. 유일하게 그림자가 있는 요소.",
+      "html": "<button class=\"ds-fab\"><span class=\"ds-cupmark\"><span></span></span>지금 숨쉬기</button>",
+      "css": ".ds-fab { font-family: system-ui, -apple-system, sans-serif; display: inline-flex; align-items: center; gap: 8px; height: 60px; padding: 0 24px; background: #8A6A47; color: #FFFFFF; border: 0; border-radius: 999px; font-size: 17px; line-height: 25px; font-weight: 600; box-shadow: 0 4px 8px rgba(0,0,0,.18); cursor: pointer; transition: opacity .15s; } .ds-fab:hover { opacity: .92; } .ds-fab:active { opacity: .85; } .ds-fab:focus-visible { outline: 2px solid #3B2A1E; outline-offset: 3px; } .ds-cupmark { width: 20px; height: 20px; box-sizing: border-box; border: 2px solid #FFFFFF; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; } .ds-cupmark span { width: 8.4px; height: 8.4px; border-radius: 50%; background: #FFFFFF; }"
+    },
+    {
+      "name": "Tool Route",
+      "kind": "custom",
+      "refersTo": "tool-route",
+      "description": "재시도 경로 세 정거장. 지나온 구간은 카멜, 지금 정거장은 에스프레소.",
+      "html": "<div class=\"ds-route\"><div class=\"ds-stop is-on\"><i></i><span>숨쉬기</span></div><div class=\"ds-line\"></div><div class=\"ds-stop\"><i></i><span>손 곤지곤지</span></div><div class=\"ds-line is-left\"></div><div class=\"ds-stop\"><i></i><span>명상</span></div></div>",
+      "css": ".ds-route { font-family: system-ui, -apple-system, sans-serif; display: flex; align-items: flex-start; width: 320px; } .ds-stop { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; font-size: 13px; line-height: 18px; color: #7A5C3E; } .ds-stop i { width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid #C19A6B; background: #FFFFFF; } .ds-stop.is-on { color: #3B2A1E; font-weight: 600; } .ds-stop.is-on i { border-color: #3B2A1E; background: #3B2A1E; } .ds-line { flex: 1; height: 2px; margin-top: 6px; background: #C19A6B; } .ds-line.is-left { background: #EADFCF; }"
+    },
+    {
+      "name": "Breath Cup",
+      "kind": "custom",
+      "refersTo": "breath-cup",
+      "description": "위에서 본 컵: 카멜 테두리 링, 라테 커피 층, 흰 거품 원. 들숨에 거품이 차오른다.",
+      "html": "<div class=\"ds-cup\"><div class=\"ds-foam\">내쉬세요</div></div>",
+      "css": ".ds-cup { font-family: system-ui, -apple-system, sans-serif; width: 200px; height: 200px; box-sizing: border-box; border-radius: 50%; border: 8px solid #C19A6B; background: #E6D3BA; display: flex; align-items: center; justify-content: center; } .ds-foam { width: 172px; height: 172px; border-radius: 50%; background: #FFFFFF; border: 1px solid #EADFCF; display: flex; align-items: center; justify-content: center; color: #3B2A1E; font-size: 22px; line-height: 28px; font-weight: 600; animation: ds-breathe 10s ease-in-out infinite; } @keyframes ds-breathe { 0%,100% { transform: scale(.62); } 40% { transform: scale(1); } } @media (prefers-reduced-motion: reduce) { .ds-foam { animation: none; } }"
+    },
+    {
+      "name": "Segmented",
+      "kind": "chip",
+      "refersTo": "segmented-selected",
+      "description": "설정·도구 준비 화면의 단일 선택.",
+      "html": "<div class=\"ds-seg\"><button class=\"is-on\">1분</button><button>2분</button><button>3분</button></div>",
+      "css": ".ds-seg { font-family: system-ui, -apple-system, sans-serif; display: flex; gap: 4px; padding: 4px; width: 320px; background: #F6F0E7; border: 1px solid #EADFCF; border-radius: 16px; } .ds-seg button { font-family: system-ui, -apple-system, sans-serif; flex: 1; min-height: 48px; border: 0; border-radius: 10px; background: transparent; color: #3B2A1E; font-size: 17px; font-weight: 600; cursor: pointer; } .ds-seg button:hover { background: #EADFCF; } .ds-seg button:focus-visible { outline: 2px solid #8A6A47; outline-offset: 1px; } .ds-seg button.is-on { background: #8A6A47; color: #FFFFFF; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Cup Sleeve (컵 슬리브)",
+    "overview": "쉼표의 화면은 흰 종이컵에 카멜 크라프트 슬리브를 두른 모습이다. 바탕은 컵의 흰색, 화면의 주 행동은 카멜 띠가 감싸고, 글자는 에스프레소 잉크로 쓴다. 공공장소에서 옆 사람이 화면을 봐도 카페 주문 앱처럼 읽히는 것이 이 시각 언어의 목적이며, 그래서 녹색·베이지 웰니스 팔레트, 얼굴 이모지 기분 선택, 화면 가운데 그라데이션 호흡 구는 쓰지 않는다.\n\n밀도는 낮고 한 화면에 행동 하나가 중심이다. 홈은 위에서 아래로 제목, 다섯 칸 기분 행, 카멜 슬리브 추천 카드, 세 정거장 경로, 리스트 행 순으로 흐른다. 도구 화면(숨쉬기, 곤지곤지)은 '위에서 본 컵' 하나가 화면을 차지하고 조작은 아래에 모인다. 시스템 글꼴과 iOS 텍스트 스타일 네 단계만 쓰며, Dynamic Type을 1.6배까지 따른다.\n\n다크 모드는 동등한 세계다. 바탕이 에스프레소로, 글자가 우유색으로 바뀌지만 카멜 슬리브(`camel-sleeve`)는 그대로 남는다. 어느 쪽을 보일지는 사용자가 설정의 Segmented(시스템 / 라이트 / 다크, 기본 시스템)로 고르며, 시스템이 아니면 설정이 기기 모드를 덮어쓴다.",
+    "keyCharacteristics": [
+      "흰 바탕 + 카멜 슬리브 띠 + 에스프레소 잉크의 세 층.",
+      "'위에서 본 컵'(테두리 링 + 가운데 거품 원)이 표식이자 도구 화면의 주인공.",
+      "모든 버튼은 알약형, 카드는 16px 둥근 모서리, 슬리브는 24px.",
+      "그림자 없는 평면. 유일한 예외는 떠 있는 '지금 숨쉬기' 버튼.",
+      "크기는 34 / 22 / 17 / 13 네 단계만."
+    ],
+    "rules": [
+      {
+        "name": "The Sleeve Rule",
+        "body": "카멜 슬리브 띠(`Card sleeve`)는 화면의 주 행동 하나만 감싼다. 한 화면에 두 번 쓰지 않는다. 띠 위의 행동 버튼은 흰 알약(`BigButton tone=\"light\"`)이다.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Brown Family Rule",
+        "body": "모든 색은 흰색과 갈색 계열 안에 있다. 녹색, 파랑, 보라 같은 다른 색상은 상태 표시에도 들이지 않는다. danger도 붉은 갈색(`brick`)이다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Theme Token Rule",
+        "body": "화면에서 색은 `useTheme()`의 키로만 가져온다. 거품 위 글자처럼 다크에서도 바탕이 밝은 예외만 `espresso-ink` 값을 직접 쓴다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Four Sizes Rule",
+        "body": "글자 크기는 34 / 22 / 17 / 13 네 단계만 쓴다(iOS Large Title / Title2 / Body / Footnote). 새 크기가 필요해 보이면 굵기로 해결한다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Dynamic Type Rule",
+        "body": "모든 글자는 `AppText`로 그리고 시스템 글자 크기를 따른다(`maxFontSizeMultiplier` 1.6). 한국어 라벨은 띄어쓰기에서 줄바꿈한다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Cup Rule",
+        "body": "카드, 슬리브, 버튼, 컵은 그림자 없이 평면이다. 그림자는 스크롤 위에 떠 있는 요소에만 준다.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 화면의 주 행동 하나를 카멜 슬리브 카드(24px, 위아래 흰 접힘선)로 감싸고, 그 안의 버튼은 흰 알약으로 둔다.",
+      "**Do** 도구 화면은 '위에서 본 컵' 하나가 화면을 차지하게 하고 조작은 아래에 모은다.",
+      "**Do** 색은 `useTheme()` 키로, 간격은 `Spacing`, 반경은 `Radius`, 글자는 `AppText` variant로만 지정한다.",
+      "**Do** 다크 모드에서도 카멜 슬리브(`camel-sleeve`)는 같은 값으로 유지하고, 새 화면은 시스템 / 라이트 / 다크 세 설정 모두에서 확인한다.",
+      "**Do** 강도나 단계는 점의 크기처럼 형태 하나로 보여 준다.",
+      "**Do** 모든 터치 대상은 48px 이상으로 둔다."
+    ],
+    "donts": [
+      "**Don't** 녹색·베이지 웰니스 팔레트나 갈색 계열 밖의 색을 쓴다.",
+      "**Don't** 기분이나 상태를 얼굴 이모지로 보여 준다.",
+      "**Don't** 화면 가운데 그라데이션 호흡 구를 쓴다. 숨쉬기는 평면 컵이다.",
+      "**Don't** 카드나 버튼에 그림자를 준다. 그림자는 떠 있는 FAB 하나뿐이다.",
+      "**Don't** 34 / 22 / 17 / 13 밖의 글자 크기를 만든다.",
+      "**Don't** 한 화면에 카멜 슬리브 띠를 두 번 쓴다."
+    ]
+  }
+}

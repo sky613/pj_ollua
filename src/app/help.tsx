@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { BackBar } from '@/components/BackBar';
 import { BigButton } from '@/components/BigButton';
 import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
@@ -18,7 +19,7 @@ export default function HelpScreen() {
       if (!ok) throw new Error('unsupported');
       await Linking.openURL(url);
     } catch {
-      Alert.alert('전화 연결을 열 수 없어요', `직접 ${h.number} 로 전화해 주세요.`);
+      Alert.alert('전화 연결을 열 수 없어요', `이 번호로 직접 전화해 주세요: ${h.number}`);
     }
   };
 
@@ -29,6 +30,7 @@ export default function HelpScreen() {
 
   return (
     <Screen>
+      <BackBar label="닫기" chevron={false} onPress={close} />
       <View style={styles.top}>
         <AppText variant="display" accessibilityRole="header">
           도움받을 곳
@@ -57,12 +59,10 @@ export default function HelpScreen() {
         </AppText>
       </Card>
 
-      <View style={{ flex: 1 }} />
-      <BigButton title="닫기" tone="ghost" size="md" onPress={close} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { gap: Spacing.two, marginTop: Spacing.two },
+  top: { gap: Spacing.two },
 });

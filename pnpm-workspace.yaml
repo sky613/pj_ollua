@@ -1,0 +1,13 @@
+# pnpm 설정 (pnpm 11+ 는 .npmrc 대신 이 파일에서 읽는다)
+# React Native 라이브러리 호환을 위해 npm 과 같은 평평한 node_modules 구조로 설치한다
+nodeLinker: hoisted
+
+# 설치 script 실행 허용 (npm 때와 같은 동작)
+allowBuilds:
+  '@parcel/watcher': true
+  unrs-resolver: true
+
+# 패키지가 요청하는 Agent skill 설치는 허용하지 않는다
+permissions:
+  expo-sqlite:
+    skills: false

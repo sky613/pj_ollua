@@ -36,14 +36,14 @@ export function HandIllustration({ pulse, fist, side }: HandIllustrationProps) {
             key={i}
             style={[
               styles.finger,
-              { left: f.left, top: f.top, height: f.h, backgroundColor: theme.breathCircle, transform: [{ rotate: f.rotate }] },
+              { left: f.left, top: f.top, height: f.h, backgroundColor: theme.accent, transform: [{ rotate: f.rotate }] },
             ]}
           />
         ))}
       </Animated.View>
-      <View style={[styles.thumb, { backgroundColor: theme.breathCircle }]} />
-      <View style={[styles.palm, { backgroundColor: theme.breathCircle }]} />
-      <View style={[styles.palmShade, { backgroundColor: theme.breathCircleOuter }]} />
+      <View style={[styles.thumb, { backgroundColor: theme.accent }]} />
+      <View style={[styles.palm, { backgroundColor: theme.accent }]} />
+      <View style={[styles.palmShade, { backgroundColor: theme.primary }]} />
     </Animated.View>
   );
 }
@@ -54,5 +54,5 @@ const styles = StyleSheet.create({
   finger: { position: 'absolute', width: 34, borderRadius: 17 },
   thumb: { position: 'absolute', left: -6, top: 112, width: 40, height: 84, borderRadius: 20, transform: [{ rotate: '34deg' }] },
   palm: { position: 'absolute', left: 22, top: 78, width: 148, height: 150, borderRadius: 64 },
-  palmShade: { position: 'absolute', left: 70, top: 132, width: 64, height: 64, borderRadius: 32, opacity: 0.8 },
+  palmShade: { position: 'absolute', left: 70, top: 132, width: 64, height: 64, borderRadius: 32, opacity: 0.35 },
 });

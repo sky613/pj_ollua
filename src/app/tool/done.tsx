@@ -8,9 +8,10 @@ import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { MOOD_LABELS } from '@/config/mood';
 import { TOOL_LABELS, type ToolId } from '@/config/tools';
-import { MinTouch, Radius, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing, TextSizes } from '@/constants/theme';
 import { getRepo } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
+import { withJosa } from '@/lib/josa';
 import { parseToolParams, type ToolRouteParams } from '@/lib/sessionFlow';
 import { useSettings } from '@/lib/SettingsContext';
 
@@ -25,6 +26,7 @@ export default function DoneScreen() {
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   const goHome = async () => {
     if (!settings.onboardingDone) await update({ onboardingDone: true });
@@ -33,10 +35,13 @@ export default function DoneScreen() {
 
   const save = async () => {
     setSaving(true);
+    setSaveFailed(false);
     try {
       const repo = await getRepo();
-      await repo.addSavedMethod({ title: `${TOOL_LABELS[tool]}이 도움이 됐어요`, note: note.trim() });
+      await repo.addSavedMethod({ title: `${withJosa(TOOL_LABELS[tool], '이', '가')} 도움이 됐어요`, note: note.trim() });
       setSaved(true);
+    } catch {
+      setSaveFailed(true);
     } finally {
       setSaving(false);
     }
@@ -50,7 +55,7 @@ export default function DoneScreen() {
         </AppText>
         <AppText color="textSecondary">
           {params.before ? `"${MOOD_LABELS[params.before]}"에서 시작해 ` : ''}
-          {TOOL_LABELS[tool]}로 잠시 숨을 돌렸어요. 이 순간을 기억해 두면 다음에도 꺼내 쓸 수 있어요.
+          {withJosa(TOOL_LABELS[tool], '으로', '로')} 잠시 숨을 돌렸어요. 이 순간을 기억해 두면 다음에도 꺼내 쓸 수 있어요.
         </AppText>
       </View>
 
@@ -60,7 +65,7 @@ export default function DoneScreen() {
           어떤 점이 도움이 됐는지 한 줄 남겨두면 홈에서 다시 볼 수 있어요. (선택)
         </AppText>
         {saved ? (
-          <AppText color="primary">담아두었어요.</AppText>
+          <AppText color="primaryStrong">담아두었어요.</AppText>
         ) : (
           <>
             <TextInput
@@ -70,8 +75,14 @@ export default function DoneScreen() {
               value={note}
               onChangeText={setNote}
               multiline
-              style={[styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.background }]}
+              maxFontSizeMultiplier={1.6}
+              style={[styles.input, { color: theme.text, borderColor: theme.border, backgroundColor: theme.surface }]}
             />
+            {saveFailed ? (
+              <AppText variant="caption" color="danger" accessibilityLiveRegion="polite">
+                담아두지 못했어요. 잠시 뒤에 다시 눌러 주세요.
+              </AppText>
+            ) : null}
             <BigButton title="담아두기" size="md" tone="secondary" onPress={save} disabled={saving} />
           </>
         )}
@@ -90,7 +101,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: Radius.sm,
     padding: Spacing.two,
-    fontSize: 17,
+    ...TextSizes.body,
     textAlignVertical: 'top',
   },
 });

@@ -18,7 +18,7 @@ export function useCuePlayer() {
     (cue: HapticCue) => {
       playHaptic(cue, hapticStrength);
       if (silentMode) return;
-      if (cue === 'inhaleStart' || cue === 'exhaleStart' || cue === 'switchHands') playCueSound('tick');
+      if (cue === 'inhaleStart' || cue === 'exhaleStart') playCueSound('tick');
       if (cue === 'complete') playCueSound('chime');
     },
     [silentMode, hapticStrength],

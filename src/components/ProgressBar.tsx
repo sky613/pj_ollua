@@ -11,13 +11,13 @@ export function ProgressBar({ progress, label }: { progress: number; label?: str
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}
-      style={[styles.track, { backgroundColor: theme.surfaceAlt }]}>
-      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: theme.primary }]} />
+      style={[styles.track, { backgroundColor: theme.border }]}>
+      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: theme.ink }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  track: { height: 8, borderRadius: Radius.pill, overflow: 'hidden', width: '100%' },
+  track: { height: 4, borderRadius: Radius.pill, overflow: 'hidden', width: '100%' },
   fill: { height: '100%', borderRadius: Radius.pill },
 });

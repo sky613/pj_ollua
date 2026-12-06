@@ -4,6 +4,8 @@ import type { BreathPatternId, BreathPhase } from '@/config/tools';
 import { buildBreathSchedule, type BreathEvent, type BreathHapticCue } from '@/pacer/breathSchedule';
 import { runSchedule, type ScheduleController, type SchedulerClock } from '@/pacer/scheduler';
 
+import { usePauseOnBackground } from './useSessionLifecycle';
+
 export interface BreathPacerState {
   status: 'idle' | 'running' | 'paused' | 'done';
   phase: BreathPhase | null;
@@ -71,8 +73,9 @@ export function useBreathPacer({
       events: schedule.events,
       totalMs: schedule.totalMs,
       clock,
-      onEvent: (ev) => {
-        if (ev.haptic) onCueRef.current?.(ev.haptic, ev);
+      onEvent: (ev, _index, { late }) => {
+        // 밀려서 늦게 처리된 이벤트는 상태만 따라잡고 진동은 건너뛴다
+        if (ev.haptic && !late) onCueRef.current?.(ev.haptic, ev);
         if (ev.kind === 'phase') {
           setState((s) => ({
             ...s,
@@ -105,6 +108,8 @@ export function useBreathPacer({
     stop();
     setState((s) => ({ ...s, status: 'idle', phase: null }));
   }, [stop]);
+
+  usePauseOnBackground(state.status === 'running', pause);
 
   // 남은 시간 갱신
   useEffect(() => {

@@ -1,13 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { BigButton } from '@/components/BigButton';
-import { ProgressBar } from '@/components/ProgressBar';
+import { Card } from '@/components/Card';
+import { Knot } from '@/components/Knot';
 import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
+import { ToolPanel } from '@/components/ToolPanel';
 import { ToolTopBar } from '@/components/ToolTopBar';
 import {
   BREATH_DURATIONS_SEC,
@@ -16,20 +18,44 @@ import {
   DEFAULT_BREATH_DURATION_SEC,
   DEFAULT_BREATH_PATTERN,
   type BreathPatternId,
+  type BreathPhase,
 } from '@/config/tools';
-import { Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useBreathPacer } from '@/hooks/useBreathPacer';
 import { useCuePlayer } from '@/hooks/useCuePlayer';
-import { useTheme } from '@/hooks/use-theme';
+import { useKeepAwakeWhile } from '@/hooks/useKeepAwakeWhile';
+import { usePhaseElapsed } from '@/hooks/usePhaseElapsed';
 import { formatMmSs } from '@/lib/format';
+import { ease, KNOTS, layeredProgress } from '@/lib/knot';
 import { finishSession, parseToolParams, startSession, toolParamsForRoute, type ToolRouteParams } from '@/lib/sessionFlow';
 
-const CIRCLE = 240;
-const SCALE_MIN = 0.62;
-const SCALE_MAX = 1;
+/**
+ * 숨쉬기 매듭: 세션 전체에 걸쳐 6겹을 차례로 그린다 (1분 4-6 이면 숨 한 번에 한 겹).
+ * 한 숨 안에서는 들숨 동안 그 숨 몫의 70%, 나머지 단계(멈춤·날숨)에 30% 를 그린다.
+ * 무늬는 숨을 따라 커졌다(들숨) 작아진다(날숨).
+ */
+const BREATH_LAYERS = KNOTS.breath.length;
+
+function cycleFraction(patternId: BreathPatternId, phase: BreathPhase, t: number) {
+  if (phase === 'inhale') return 0.7 * ease(t);
+  const rest = BREATH_PATTERNS[patternId].steps.filter((s) => s.phase !== 'inhale');
+  const total = rest.reduce((a, s) => a + s.seconds, 0) || 1;
+  let before = 0;
+  for (const s of rest) {
+    if (s.phase === phase) return 0.7 + (0.3 * (before + t * s.seconds)) / total;
+    before += s.seconds;
+  }
+  return 1;
+}
+
+function breathOpen(phase: BreathPhase | null, t: number) {
+  if (phase === 'inhale') return ease(t);
+  if (phase === 'holdIn') return 1;
+  if (phase === 'exhale') return 1 - ease(t);
+  return 0;
+}
 
 export default function BreathScreen() {
-  const theme = useTheme();
   const raw = useLocalSearchParams<ToolRouteParams>();
   const params = useMemo(() => parseToolParams(raw), [raw]);
   const reducedMotion = useReducedMotion();
@@ -39,9 +65,6 @@ export default function BreathScreen() {
   const [durationSec, setDurationSec] = useState<number>(DEFAULT_BREATH_DURATION_SEC);
   const sessionIdRef = useRef<number | null>(null);
   const finishedRef = useRef(false);
-
-  const scale = useSharedValue(SCALE_MIN);
-  const glow = useSharedValue(0.5);
 
   const goAfter = useCallback(() => {
     const sessionId = sessionIdRef.current;
@@ -92,28 +115,6 @@ export default function BreathScreen() {
     }
   }, [params.autostart, begin]);
 
-  // 단계 전환과 같은 틱에 애니메이션 시작 → 진동과 원이 동시에 움직인다
-  useEffect(() => {
-    if (!state.phase) return;
-    const easing = Easing.inOut(Easing.sin);
-    const target = state.phase === 'inhale' ? SCALE_MAX : state.phase === 'exhale' ? SCALE_MIN : scale.value;
-    if (reducedMotion) {
-      glow.value = withTiming(state.phase === 'inhale' ? 1 : state.phase === 'exhale' ? 0.45 : glow.value, {
-        duration: state.phaseDurationMs,
-        easing,
-      });
-      return;
-    }
-    scale.value = withTiming(target, { duration: state.phaseDurationMs, easing });
-    glow.value = withTiming(state.phase === 'inhale' ? 1 : 0.6, { duration: state.phaseDurationMs, easing });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.phaseKey]);
-
-  const circleStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-    opacity: glow.value,
-  }));
-
   const onClose = () => {
     cancel();
     const id = sessionIdRef.current;
@@ -122,64 +123,83 @@ export default function BreathScreen() {
     else router.replace('/(tabs)/home');
   };
 
+  // 진행 중에는 화면 자동 잠금을 막는다 (잠기면 진동이 멈춘다)
+  useKeepAwakeWhile(state.status === 'running', 'shimpyo-breath');
+
   const running = state.status === 'running' || state.status === 'paused';
   const remaining = state.totalMs - state.elapsedMs;
   const pattern = BREATH_PATTERNS[patternId];
 
+  // 매듭: 단계 안의 경과 시간으로 부드럽게 그린다 (멈추면 함께 멈춤)
+  const phaseMs = usePhaseElapsed(state.phaseKey, state.status === 'running');
+  const t = state.phaseDurationMs ? Math.min(1, phaseMs / state.phaseDurationMs) : 0;
+  const total =
+    state.status === 'done'
+      ? 1
+      : state.phase && state.cycles
+        ? Math.min(1, (state.cycleIndex + cycleFraction(patternId, state.phase, t)) / state.cycles)
+        : 0;
+  const artScale = reducedMotion ? 0.9 : 0.8 + 0.14 * breathOpen(state.phase, t);
+  const { width } = useWindowDimensions();
+  const knotSize = Math.min(300, Math.min(width, MaxContentWidth) - Spacing.six * 2 + 24);
+  const phaseLabel = state.status === 'paused' ? '잠시 멈췄어요' : state.phase ? BREATH_PHASE_LABELS[state.phase] : '';
+
   return (
     <Screen scroll={false}>
-      <ToolTopBar title="숨쉬기" onClose={onClose} />
+      <ToolTopBar title="숨쉬기" chip={pattern.label} onClose={onClose} />
 
       {!running && state.status !== 'done' ? (
         <View style={styles.setup}>
-          <AppText variant="title" accessibilityRole="header">
-            어떻게 쉴까요?
-          </AppText>
-          <Segmented<BreathPatternId>
-            accessibilityLabel="호흡 패턴"
-            value={patternId}
-            onChange={setPatternId}
-            options={Object.values(BREATH_PATTERNS).map((p) => ({ value: p.id, label: p.label }))}
-          />
-          <AppText color="textSecondary" center>
-            {pattern.short}
-          </AppText>
-          <Segmented<number>
-            accessibilityLabel="길이"
-            value={durationSec}
-            onChange={setDurationSec}
-            options={BREATH_DURATIONS_SEC.map((d) => ({ value: d, label: `${d / 60}분` }))}
-          />
-          <AppText variant="caption" color="textSecondary" center>
-            실제 길이 약 {formatMmSs(schedule.totalMs)} ({schedule.cycles}번 반복)
-          </AppText>
-          <View style={{ flex: 1 }} />
-          <BigButton title="시작" subtitle="진동을 따라 숨을 고르세요" onPress={begin} />
+          <View style={styles.stage}>
+            <Knot kind="breath" size={Math.round(knotSize * 0.78)} progress={[]} ghost />
+          </View>
+          <Card style={styles.controls}>
+            <View style={styles.texts}>
+              <AppText variant="title" center accessibilityRole="header">
+                어떻게 쉴까요?
+              </AppText>
+              <AppText color="textSecondary" center>
+                숨 한 번에 매듭이 한 겹씩 그려져요.
+              </AppText>
+            </View>
+            <Segmented<BreathPatternId>
+              accessibilityLabel="호흡 패턴"
+              value={patternId}
+              onChange={setPatternId}
+              options={Object.values(BREATH_PATTERNS).map((p) => ({ value: p.id, label: p.label }))}
+            />
+            <AppText variant="caption" color="textSecondary" center>
+              {pattern.short}
+            </AppText>
+            <Segmented<number>
+              accessibilityLabel="길이"
+              value={durationSec}
+              onChange={setDurationSec}
+              options={BREATH_DURATIONS_SEC.map((d) => ({ value: d, label: `${d / 60}분` }))}
+            />
+            <AppText variant="caption" color="textSecondary" center>
+              실제 길이 약 {formatMmSs(schedule.totalMs)} ({schedule.cycles}번 반복)
+            </AppText>
+            <BigButton title="시작" subtitle="진동을 따라 숨을 고르세요" onPress={begin} />
+          </Card>
         </View>
       ) : (
         <View style={styles.live}>
-          <AppText variant="caption" color="textSecondary">
-            {pattern.label} · {state.cycleIndex + 1}/{state.cycles}
-          </AppText>
-          <View style={styles.circleWrap} accessible accessibilityLabel={`숨쉬기 원, ${state.phase ? BREATH_PHASE_LABELS[state.phase] : ''}`}>
-            <View style={[styles.outer, { backgroundColor: theme.breathCircleOuter }]} />
-            <Animated.View style={[styles.circle, { backgroundColor: theme.breathCircle }, circleStyle]} />
-            <View style={styles.phaseText} pointerEvents="none">
-              <AppText variant="phase" center accessibilityLiveRegion="polite">
-                {state.status === 'paused' ? '잠시 멈춤' : state.phase ? BREATH_PHASE_LABELS[state.phase] : ''}
-              </AppText>
+          <View style={styles.stage}>
+            <View accessible accessibilityLabel={`숨쉬기 매듭, ${phaseLabel}. ${state.cycleIndex + 1}번째 숨, 모두 ${state.cycles}번`}>
+              <Knot kind="breath" size={knotSize} progress={layeredProgress(total, BREATH_LAYERS)} artScale={artScale} ghost />
             </View>
+            <AppText variant="phase" center accessibilityLiveRegion="polite">
+              {phaseLabel}
+            </AppText>
           </View>
-          <AppText variant="title" center accessibilityLabel={`남은 시간 ${formatMmSs(remaining)}`}>
-            {formatMmSs(remaining)}
-          </AppText>
-          <ProgressBar progress={state.totalMs ? state.elapsedMs / state.totalMs : 0} label="진행" />
-          <View style={{ flex: 1 }} />
-          {state.status === 'paused' ? (
-            <BigButton title="이어서" size="md" onPress={resume} />
-          ) : (
-            <BigButton title="잠시 멈춤" size="md" tone="secondary" onPress={pause} />
-          )}
+          <ToolPanel
+            remainingMs={remaining}
+            progress={state.totalMs ? state.elapsedMs / state.totalMs : 0}
+            paused={state.status === 'paused'}
+            onPause={pause}
+            onResume={resume}
+          />
         </View>
       )}
     </Screen>
@@ -188,9 +208,8 @@ export default function BreathScreen() {
 
 const styles = StyleSheet.create({
   setup: { flex: 1, gap: Spacing.three },
+  controls: { gap: Spacing.three },
+  texts: { gap: Spacing.one },
   live: { flex: 1, alignItems: 'center', gap: Spacing.three },
-  circleWrap: { width: CIRCLE + 40, height: CIRCLE + 40, alignItems: 'center', justifyContent: 'center', marginVertical: Spacing.four },
-  outer: { position: 'absolute', width: CIRCLE + 40, height: CIRCLE + 40, borderRadius: (CIRCLE + 40) / 2, opacity: 0.6 },
-  circle: { width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2 },
-  phaseText: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  stage: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center', gap: Spacing.four },
 });

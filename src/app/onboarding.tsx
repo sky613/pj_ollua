@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { BigButton } from '@/components/BigButton';
+import { CupMark } from '@/components/CupMark';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { markToolEntry } from '@/lib/appTiming';
@@ -12,17 +13,14 @@ import { useSettings } from '@/lib/SettingsContext';
 
 const PAGES = [
   {
-    emoji: '🌿',
     title: '불안이 올라오는 순간,\n1분이면 돼요',
     body: '쉼표는 숨과 손처럼 지금 바로 쓸 수 있는 몸의 방법으로 마음을 가라앉히도록 도와요.',
   },
   {
-    emoji: '📳',
     title: '화면을 보지 않아도\n진동이 안내해요',
     body: '들숨과 날숨은 서로 다른 진동으로 구분돼요. 소리 없이, 눈을 감고도 따라할 수 있어요.',
   },
   {
-    emoji: '🤲',
     title: '먼저 한 번\n같이 숨 쉬어 볼까요?',
     body: '1분 동안 원이 커지면 들이쉬고, 작아지면 내쉬세요. 기록은 이 기기에만 남아요.',
   },
@@ -65,9 +63,7 @@ export default function OnboardingScreen() {
           style={styles.pager}>
           {PAGES.map((p, i) => (
             <View key={i} style={[styles.page, { width: pageWidth }]} accessible accessibilityLabel={`${i + 1}/${PAGES.length}. ${p.title.replace('\n', ' ')}. ${p.body}`}>
-              <AppText style={styles.emoji} accessible={false}>
-                {p.emoji}
-              </AppText>
+              <CupMark size={72 - i * 12} style={styles.mark} />
               <AppText variant="display" center>
                 {p.title}
               </AppText>
@@ -108,7 +104,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   pager: { flex: 1 },
   page: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.five, gap: Spacing.four },
-  emoji: { fontSize: 64, lineHeight: 76 },
+  mark: { marginBottom: Spacing.two },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.two, paddingVertical: Spacing.three },
   dot: { width: 10, height: 10, borderRadius: 5 },
   actions: { paddingHorizontal: Spacing.four, paddingBottom: Spacing.four, gap: Spacing.two },

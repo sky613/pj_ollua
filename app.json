@@ -7,6 +7,9 @@
     "icon": "./assets/images/icon.png",
     "scheme": "shimpyo",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
     "ios": {
       "icon": "./assets/expo.icon",
       "supportsTablet": false,
@@ -17,8 +20,9 @@
       }
     },
     "android": {
+      "package": "com.shimpyo.app",
       "adaptiveIcon": {
-        "backgroundColor": "#F6F2E9",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -34,7 +38,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F6F2E9",
+          "backgroundColor": "#FFFFFF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -58,6 +62,15 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "57469df1-47a2-42bd-bf3b-3251419f40ad"
+      }
+    },
+    "owner": "sky613",
+    "updates": {
+      "url": "https://u.expo.dev/57469df1-47a2-42bd-bf3b-3251419f40ad"
     }
   }
 }

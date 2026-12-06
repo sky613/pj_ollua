@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -6,11 +6,13 @@ import { AppText } from '@/components/AppText';
 import { BigButton } from '@/components/BigButton';
 import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
-import { AFTER_ANSWER_LABELS, MAX_RETRY_ATTEMPTS, nextTool, type AfterAnswer } from '@/config/mood';
-import { TOOL_LABELS, type ToolId } from '@/config/tools';
+import { ToolRoute } from '@/components/ToolRoute';
+import { AFTER_ANSWER_LABELS, nextTool, type AfterAnswer } from '@/config/mood';
+import type { ToolId } from '@/config/tools';
 import { Spacing } from '@/constants/theme';
 import { playHaptic } from '@/haptics/haptics';
 import { markToolEntry } from '@/lib/appTiming';
+import { retryRoute } from '@/lib/retryRoute';
 import { parseToolParams, recordAfterAnswer, toolParamsForRoute, type ToolRouteParams } from '@/lib/sessionFlow';
 
 type Params = ToolRouteParams & { tool?: ToolId; sessionId?: string };
@@ -22,6 +24,9 @@ export default function AfterScreen() {
   const sessionId = Number(raw.sessionId) || null;
   const [busy, setBusy] = useState(false);
   const [exhausted, setExhausted] = useState(false);
+  // 지금까지 거친 도구 수(attempt)만큼 거슬러 올라가 경로의 첫 도구를 찾는다
+  let first: ToolId = tool;
+  for (let i = 0; i < (3 - (params.attempt % 3)) % 3; i++) first = nextTool(first);
 
   const answer = async (a: AfterAnswer) => {
     if (busy) return;
@@ -42,20 +47,14 @@ export default function AfterScreen() {
       return;
     }
     // 아직이요 → 다른 도구 (세 도구를 모두 거치면 도움받을 곳 안내)
-    const attempt = params.attempt + 1;
-    if (attempt >= MAX_RETRY_ATTEMPTS) {
+    const route = retryRoute(tool, params);
+    if (route.kind === 'exhausted') {
       setExhausted(true);
       setBusy(false);
       return;
     }
-    const next = nextTool(tool);
     markToolEntry('retry');
-    const nextParams = toolParamsForRoute(params, { entry: 'retry', attempt: String(attempt), autostart: '1' });
-    if (next === 'meditation') {
-      router.replace({ pathname: '/(tabs)/calm', params: nextParams });
-    } else {
-      router.replace({ pathname: next === 'breath' ? '/tool/breath' : '/tool/gonji', params: nextParams });
-    }
+    router.replace({ pathname: route.pathname, params: route.params } as Href);
   };
 
   if (exhausted) {
@@ -78,24 +77,23 @@ export default function AfterScreen() {
   return (
     <Screen>
       <View style={styles.top}>
-        <AppText variant="caption" color="textSecondary">
-          {TOOL_LABELS[tool]} 마침
-        </AppText>
         <AppText variant="display" accessibilityRole="header">
           조금 나아졌나요?
         </AppText>
       </View>
-      <Card>
-        <AppText color="textSecondary">정답은 없어요. 지금 느껴지는 대로 골라 주세요.</AppText>
-      </Card>
+      <AppText color="textSecondary">정답은 없어요. 지금 느껴지는 대로 골라 주세요.</AppText>
+      <ToolRoute first={first} current={Math.min(params.attempt, 2)} />
       <View style={{ flex: 1 }} />
-      <BigButton title={AFTER_ANSWER_LABELS.better} onPress={() => answer('better')} disabled={busy} />
-      <BigButton title={AFTER_ANSWER_LABELS.notYet} tone="secondary" onPress={() => answer('notYet')} disabled={busy} />
-      <BigButton title={AFTER_ANSWER_LABELS.worse} tone="ghost" onPress={() => answer('worse')} disabled={busy} />
+      <Card style={styles.choices}>
+        <BigButton title={AFTER_ANSWER_LABELS.better} onPress={() => answer('better')} disabled={busy} />
+        <BigButton title={AFTER_ANSWER_LABELS.notYet} tone="secondary" onPress={() => answer('notYet')} disabled={busy} />
+        <BigButton title={AFTER_ANSWER_LABELS.worse} tone="ghost" onPress={() => answer('worse')} disabled={busy} />
+      </Card>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   top: { gap: Spacing.two, marginTop: Spacing.four },
+  choices: { gap: Spacing.two },
 });

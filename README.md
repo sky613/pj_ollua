@@ -12,7 +12,7 @@ Metro(Expo dev server)는 컨테이너에서 돌고, 앱은 휴대폰의 Expo Go
 cp .env.example .env           # HOST_LAN_IP=$(ipconfig getifaddr en0)
 
 # 2) 의존성 설치 (named volume 에 설치됨)
-docker compose run --rm app npm install
+docker compose run --rm app pnpm install
 
 # 3) placeholder 오디오 생성 (최초 1회, assets/audio 비어 있을 때)
 docker compose run --rm app node scripts/gen-audio-placeholders.js
@@ -27,17 +27,16 @@ docker compose up
 ### 검증 명령
 
 ```bash
-docker compose run --rm app npm test          # 단위 테스트 (pacer, hooks)
-docker compose run --rm app npm run typecheck # tsc --noEmit
-docker compose run --rm app npx expo lint
-docker compose run --rm app npx expo export --platform web   # 번들 검증
+docker compose run --rm app pnpm typecheck # tsc --noEmit
+docker compose run --rm app pnpm exec expo lint
+docker compose run --rm app pnpm exec expo export --platform web   # 번들 검증
 ```
 
 ### 네이티브 빌드
 
 Docker 안에서는 iOS/Android 네이티브 빌드를 할 수 없다.
 `expo-audio` 백그라운드 재생과 `expo-sqlite` 는 Expo Go 에서도 동작하지만, 백그라운드 오디오 설정이 완전히 반영된 빌드는
-호스트(macOS + Xcode) 에서 `npx expo run:ios` 또는 EAS(`eas build --profile development`) 로 만든다.
+호스트(macOS + Xcode, pnpm 필요: `corepack enable` 또는 `npm i -g pnpm`) 에서 `pnpm install` 후 `pnpm exec expo run:ios` 또는 EAS(`eas build --profile development`) 로 만든다.
 
 ## 구조
 
@@ -48,7 +47,7 @@ src/
     index.tsx              온보딩 여부에 따라 리다이렉트
     (tabs)/                홈 / 진정하기 / 이겨낸 이야기 / 나  (+ 플로팅 "지금 숨쉬기")
     tool/breath.tsx        숨쉬기
-    tool/gonji.tsx         손 곤지곤지 / 잼잼
+    tool/gonji.tsx         손 곤지곤지 (두 손 쥐었다 펴기)
     tool/meditation/[id]   명상 플레이어 (expo-audio)
     tool/after.tsx         "조금 나아졌나요?" 사후 체크
     tool/done.tsx          완료 + 담아두기

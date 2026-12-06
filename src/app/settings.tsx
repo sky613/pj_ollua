@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
+import * as Updates from 'expo-updates';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { BackBar } from '@/components/BackBar';
 import { BigButton } from '@/components/BigButton';
 import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
@@ -10,8 +12,10 @@ import { ToggleRow } from '@/components/ToggleRow';
 import { MEDICAL_DISCLAIMER } from '@/config/helplines';
 import { GONJI_DEFAULTS } from '@/config/tools';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
+import type { ThemeMode } from '@/db';
 import { playHaptic, type HapticStrength } from '@/haptics/haptics';
 import { useTheme } from '@/hooks/use-theme';
+import { formatDateShort } from '@/lib/format';
 import { useSettings } from '@/lib/SettingsContext';
 
 const STEP = 5;
@@ -50,6 +54,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
+      <BackBar label="나" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/me'))} />
       <AppText variant="display" accessibilityRole="header">
         설정
       </AppText>
@@ -57,10 +62,27 @@ export default function SettingsScreen() {
       <Card>
         <ToggleRow
           label="무음 모드 기본값"
-          description="앱을 열 때 무음 모드로 시작해요. 진정하기 탭에서 그때그때 바꿀 수 있어요."
+          description="앱을 열 때 무음 모드로 시작해요. 쉬어가기 탭에서 그때그때 바꿀 수 있어요."
           value={settings.silentDefault}
           onChange={(v) => update({ silentDefault: v, silentMode: v })}
         />
+      </Card>
+
+      <Card>
+        <AppText variant="bodyStrong">화면 테마</AppText>
+        <Segmented<ThemeMode>
+          accessibilityLabel="화면 테마"
+          value={settings.themeMode}
+          onChange={(v) => void update({ themeMode: v })}
+          options={[
+            { value: 'system', label: '시스템' },
+            { value: 'light', label: '라이트' },
+            { value: 'dark', label: '다크' },
+          ]}
+        />
+        <AppText variant="caption" color="textSecondary">
+          시스템을 고르면 기기의 밝게/어둡게 설정을 따라요.
+        </AppText>
       </Card>
 
       <Card>
@@ -117,11 +139,20 @@ export default function SettingsScreen() {
         <AppText variant="caption" color="textSecondary">
           모든 기록은 이 기기 안에만 저장되며 서버로 전송되지 않아요.
         </AppText>
+        <AppText variant="caption" color="textSecondary">
+          {codeVersionLabel()}
+        </AppText>
       </Card>
 
-      <BigButton title="돌아가기" tone="ghost" size="md" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/me'))} />
     </Screen>
   );
+}
+
+/** 지금 실행 중인 코드: 앱에 들어 있던 것인지, EAS Update 로 받은 것인지 */
+function codeVersionLabel(): string {
+  if (!Updates.isEnabled) return '코드 버전: 개발 모드';
+  if (Updates.isEmbeddedLaunch || !Updates.createdAt) return '코드 버전: 앱에 들어 있던 버전';
+  return `코드 버전: 업데이트 ${formatDateShort(Updates.createdAt.toISOString())}`;
 }
 
 const styles = StyleSheet.create({

@@ -1,3 +1,6 @@
+import { GowunBatang_400Regular } from '@expo-google-fonts/gowun-batang';
+import { Newsreader_400Regular } from '@expo-google-fonts/newsreader';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -12,9 +15,21 @@ import { SettingsProvider, useSettings } from '@/lib/SettingsContext';
 SplashScreen.preventAutoHideAsync();
 initAppTiming();
 
+/** 글꼴 '다': 제목 고운바탕, 숫자 Newsreader, 본문 Pretendard (이름은 constants/theme FontFamily) */
+const FONTS = {
+  GowunBatang_400Regular,
+  Newsreader_400Regular,
+  'Pretendard-Regular': require('pretendard/dist/public/static/Pretendard-Regular.otf'),
+  'Pretendard-Medium': require('pretendard/dist/public/static/Pretendard-Medium.otf'),
+  'Pretendard-SemiBold': require('pretendard/dist/public/static/Pretendard-SemiBold.otf'),
+};
+
 function Root() {
   const scheme = useColorScheme();
-  const { ready } = useSettings();
+  const { ready: settingsReady } = useSettings();
+  // 글꼴을 못 불러와도(fontError) 시스템 글꼴로 계속 연다
+  const [fontsLoaded, fontError] = useFonts(FONTS);
+  const ready = settingsReady && (fontsLoaded || !!fontError);
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
 
   useEffect(() => {

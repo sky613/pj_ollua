@@ -51,6 +51,9 @@ export const MEDITATIONS: Meditation[] = [
   },
 ];
 
+/** 홈 추천이나 "아직이요" 로 명상에 바로 들어갈 때 여는 명상 (가장 짧은 것) */
+export const QUICK_MEDITATION: Meditation = [...MEDITATIONS].sort((a, b) => a.minutes - b.minutes)[0];
+
 export function findMeditation(id: string | undefined): Meditation | undefined {
   return MEDITATIONS.find((m) => m.id === id);
 }

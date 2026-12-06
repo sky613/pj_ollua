@@ -1,43 +1,71 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MinTouch, Spacing } from '@/constants/theme';
+import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { AppText } from './AppText';
+import { Icon } from './Icon';
 
 interface ToolTopBarProps {
   title: string;
-  rightLabel?: string;
-  onRightPress?: () => void;
+  /** 오른쪽 작은 칩 (예: "기본 4-6", "1분") */
+  chip?: string;
   onClose: () => void;
+  /** 닫기 대신 뒤로 화살표 */
+  back?: boolean;
 }
 
-export function ToolTopBar({ title, rightLabel, onRightPress, onClose }: ToolTopBarProps) {
+/** 도구 화면 맨 위: 둥근 유리 닫기 버튼 · 제목 · 정보 칩 */
+export function ToolTopBar({ title, chip, onClose, back }: ToolTopBarProps) {
   const theme = useTheme();
   return (
     <View style={styles.bar}>
-      <Pressable accessibilityRole="button" accessibilityLabel="그만하기" onPress={onClose} style={styles.btn}>
-        <AppText variant="bodyStrong" color="textSecondary">
-          그만하기
-        </AppText>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={back ? '뒤로' : '그만하기'}
+        onPress={onClose}
+        hitSlop={6}
+        style={({ pressed }) => [
+          styles.round,
+          { backgroundColor: theme.glassStrong, borderColor: theme.glassLine },
+          pressed && styles.pressed,
+        ]}>
+        <Icon name={back ? 'back' : 'close'} size={18} color={theme.text} />
       </Pressable>
-      <AppText variant="bodyStrong" accessibilityRole="header">
+      <AppText variant="bodyStrong" accessibilityRole="header" style={styles.title} numberOfLines={1}>
         {title}
       </AppText>
-      {rightLabel && onRightPress ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={rightLabel} onPress={onRightPress} style={styles.btn}>
-          <AppText variant="bodyStrong" style={{ color: theme.primaryStrong }}>
-            {rightLabel}
-          </AppText>
-        </Pressable>
+      {chip ? (
+        <View style={[styles.chip, { backgroundColor: theme.glassStrong, borderColor: theme.glassLine }]}>
+          <AppText variant="caption">{chip}</AppText>
+        </View>
       ) : (
-        <View style={styles.btn} />
+        <View style={styles.spacer} />
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  btn: { minHeight: MinTouch, minWidth: 72, justifyContent: 'center', paddingHorizontal: Spacing.one },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
+  round: {
+    width: MinTouch,
+    height: MinTouch,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { flex: 1, textAlign: 'center', fontSize: 15 },
+  chip: {
+    minWidth: MinTouch,
+    height: 40,
+    paddingHorizontal: Spacing.three,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  spacer: { width: MinTouch },
+  pressed: { transform: [{ scale: 0.93 }] },
 });

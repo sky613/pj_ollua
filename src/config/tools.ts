@@ -11,7 +11,7 @@ export const TOOL_LABELS: Record<ToolId, string> = {
 
 export const TOOL_DESCRIPTIONS: Record<ToolId, string> = {
   breath: '원을 따라 천천히 숨을 고르세요',
-  gonji: '진동에 맞춰 손바닥을 두드려요',
+  gonji: '진동에 맞춰 두 손을 쥐었다 펴요',
   meditation: '짧은 음성 안내로 마음을 가라앉혀요',
 };
 
@@ -76,16 +76,12 @@ export const BREATH_PHASE_LABELS: Record<BreathPhase, string> = {
   holdOut: '잠시 멈춰요',
 };
 
-// ---------- 손 곤지곤지 ----------
-export type GonjiVariant = 'gonji' | 'jamjam';
-
+// ---------- 손 곤지곤지 (두 손 쥐었다 펴기) ----------
 export const GONJI_DEFAULTS = {
   /** 시작 박자 (분당 횟수) */
   startBpm: 80,
   /** 종료 박자 (분당 횟수). 전체 길이에 걸쳐 선형으로 느려진다. */
   endBpm: 50,
-  /** 손 바꾸기 안내 간격 (초). 잼잼 모드에서는 쓰지 않는다. */
-  switchEverySec: 30,
   /** 설정 화면에서 허용하는 박자 범위 */
   minBpm: 30,
   maxBpm: 120,
@@ -93,8 +89,3 @@ export const GONJI_DEFAULTS = {
 
 export const GONJI_DURATIONS_SEC = [60, 120] as const;
 export const DEFAULT_GONJI_DURATION_SEC = 60;
-
-export const GONJI_VARIANT_LABELS: Record<GonjiVariant, string> = {
-  gonji: '곤지곤지',
-  jamjam: '잼잼',
-};

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design-book/index.html"
+        ],
+        "createdAt": "2026-12-05T12:31:35.056Z",
+        "reason": "Claude: archived v2 copy; breath phase label centered in round foam circle, same false positive as v1"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "design-book/index.html"
+        ],
+        "createdAt": "2026-12-05T14:29:15.397Z",
+        "reason": "곤지곤지 B의 '쥐는 빛'은 장식 배경이 아니라 도구의 핵심 오브젝트(사용자가 선택한 시안)"
+      }
+    ]
+  }
+}

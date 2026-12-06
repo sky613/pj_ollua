@@ -1,24 +1,45 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { BigButton } from '@/components/BigButton';
 import { Card } from '@/components/Card';
+import { Icon } from '@/components/Icon';
+import { Knot } from '@/components/Knot';
+import { ListGroup, ListItem, ListRow } from '@/components/ListGroup';
+import { NAV_PILL_HEIGHT } from '@/components/NavPill';
 import { Screen } from '@/components/Screen';
 import { MOOD_LABELS } from '@/config/mood';
-import { TOOL_LABELS } from '@/config/tools';
-import { Radius, Spacing } from '@/constants/theme';
+import { TOOL_LABELS, type ToolId } from '@/config/tools';
+import { FontFamily, MaxContentWidth, Spacing } from '@/constants/theme';
 import { getRepo, type SessionWithMood, type Stats } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDateShort } from '@/lib/format';
 
-const BAR_MAX = 72;
+const KNOT_COLS = 5;
+const KNOT_MAX = 9;
+
+/** 매듭을 남기는 도구 (곤지곤지는 매듭 대신 손 표시) */
+function hasKnot(tool: ToolId): tool is 'breath' | 'meditation' {
+  return tool === 'breath' || tool === 'meditation';
+}
+
+function isSameDay(iso: string, now: Date) {
+  const d = new Date(iso);
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+}
+
+function isSameMonth(iso: string, now: Date) {
+  const d = new Date(iso);
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+}
 
 export default function MeScreen() {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
   const [rows, setRows] = useState<SessionWithMood[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -30,9 +51,10 @@ export default function MeScreen() {
           if (alive) {
             setRows(list);
             setStats(s);
+            setLoadFailed(false);
           }
         } catch {
-          // ignore
+          if (alive) setLoadFailed(true);
         }
       })();
       return () => {
@@ -41,106 +63,127 @@ export default function MeScreen() {
     }, []),
   );
 
-  const paired = rows.filter((r) => r.before && r.after).slice(0, 10).reverse();
+  // 모은 매듭: 이번 달 끝까지 마친 숨쉬기·명상
+  const now = new Date();
+  const knots = rows.filter((r) => r.session.completed && hasKnot(r.session.tool) && isSameMonth(r.session.started_at, now));
+  const todayDone = knots.some((r) => isSameDay(r.session.started_at, now));
+  const shown = knots.slice(0, todayDone ? KNOT_MAX : KNOT_MAX - 1);
+  const cell = Math.floor((Math.min(width, MaxContentWidth) - Spacing.three * 2 - 40 - Spacing.two * (KNOT_COLS - 1)) / KNOT_COLS);
 
   return (
-    <Screen bottomInset={96}>
+    <Screen bottomInset={NAV_PILL_HEIGHT + Spacing.six} fabAware>
       <AppText variant="display" accessibilityRole="header">
         나
       </AppText>
 
       <Card>
-        <AppText variant="title" accessibilityRole="header">
-          마음 기록
-        </AppText>
-        <AppText variant="caption" color="textSecondary">
-          도구를 쓰기 전과 후의 긴장도(1~5). 낮을수록 편안한 상태예요.
-        </AppText>
-        {paired.length === 0 ? (
-          <AppText color="textSecondary">아직 기록이 없어요. 홈에서 마음을 체크하고 도구를 써보면 여기에 쌓여요.</AppText>
-        ) : (
-          <View
-            style={styles.chart}
-            accessible
-            accessibilityLabel={`최근 ${paired.length}회 기록. ${paired
-              .map((p) => `${TOOL_LABELS[p.session.tool]} 전 ${p.before} 후 ${p.after}`)
-              .join(', ')}`}>
-            {paired.map((p) => (
-              <View key={p.session.id} style={styles.pair}>
-                <View style={styles.bars}>
-                  <View style={[styles.bar, { height: (BAR_MAX * (p.before ?? 0)) / 5, backgroundColor: theme.border }]} />
-                  <View style={[styles.bar, { height: (BAR_MAX * (p.after ?? 0)) / 5, backgroundColor: theme.primary }]} />
-                </View>
-                <AppText variant="caption" color="textSecondary" center numberOfLines={1} style={styles.barLabel}>
-                  {TOOL_LABELS[p.session.tool].slice(0, 2)}
-                </AppText>
-              </View>
-            ))}
-          </View>
-        )}
-        <View style={styles.legend}>
-          <View style={[styles.dot, { backgroundColor: theme.border }]} />
-          <AppText variant="caption" color="textSecondary">
-            전
+        <View style={styles.rowBetween}>
+          <AppText variant="title" accessibilityRole="header">
+            모은 매듭
           </AppText>
-          <View style={[styles.dot, { backgroundColor: theme.primary }]} />
           <AppText variant="caption" color="textSecondary">
-            후
+            이번 달 {knots.length}개
           </AppText>
         </View>
+        {loadFailed ? (
+          <AppText color="danger">기록을 불러오지 못했어요. 다른 탭에 다녀오면 다시 불러와요.</AppText>
+        ) : (
+          <View style={styles.knots} accessible accessibilityLabel={`이번 달 모은 매듭 ${knots.length}개`}>
+            {shown.map((r) => (
+              <Knot key={r.session.id} kind={r.session.tool as 'breath' | 'meditation'} size={cell} mini />
+            ))}
+            {todayDone ? null : (
+              <View style={[styles.today, { width: cell, height: cell, borderRadius: cell / 2, borderColor: theme.textSecondary }]}>
+                <AppText variant="caption" color="textSecondary">
+                  오늘
+                </AppText>
+              </View>
+            )}
+          </View>
+        )}
+        <AppText variant="caption" color="textSecondary">
+          숨쉬기와 명상을 끝까지 마치면 매듭이 하나씩 모여요.
+        </AppText>
       </Card>
 
       {stats && stats.totalSessions > 0 ? (
-        <Card alt>
-          <AppText variant="bodyStrong">함께한 기록</AppText>
-          <AppText color="textSecondary">도구를 끝까지 마친 비율 {Math.round((stats.completionRate ?? 0) * 100)}%</AppText>
-          {stats.avgDelta !== null ? (
-            <AppText color="textSecondary">
-              긴장도 변화 평균 {stats.avgDelta > 0 ? '+' : ''}
-              {stats.avgDelta.toFixed(1)}단계
-            </AppText>
-          ) : null}
-          {stats.avgSecondsToStart !== null ? (
-            <AppText color="textSecondary">앱을 열고 도구를 시작하기까지 평균 {Math.round(stats.avgSecondsToStart)}초</AppText>
-          ) : null}
+        <Card style={styles.stats}>
+          <Stat value={`${Math.round((stats.completionRate ?? 0) * 100)}%`} label="끝까지 마침" />
+          <Stat value={stats.avgSecondsToStart !== null ? `${Math.round(stats.avgSecondsToStart)}초` : '–'} label="시작까지" />
+          <Stat
+            value={stats.avgDelta !== null ? `${Math.abs(stats.avgDelta).toFixed(1)}단계` : '–'}
+            label={stats.avgDelta !== null && stats.avgDelta > 0 ? '더 긴장됨' : '편안해짐'}
+          />
         </Card>
       ) : null}
 
-      <View style={styles.list}>
-        <AppText variant="title" accessibilityRole="header">
-          최근 사용
-        </AppText>
-        {rows.slice(0, 8).map((r) => (
-          <Card key={r.session.id}>
-            <View style={styles.rowBetween}>
-              <AppText variant="bodyStrong">{TOOL_LABELS[r.session.tool]}</AppText>
-              <AppText variant="caption" color="textSecondary">
-                {formatDateShort(r.session.started_at)}
-              </AppText>
-            </View>
-            <AppText variant="caption" color="textSecondary">
-              {r.session.completed ? '끝까지 마침' : '중간에 멈춤'}
-              {r.before ? ` · 전: ${MOOD_LABELS[r.before]}` : ''}
-              {r.after ? ` → 후: ${MOOD_LABELS[r.after]}` : ''}
-            </AppText>
-          </Card>
-        ))}
-      </View>
+      {rows.length > 0 ? (
+        <View style={styles.list}>
+          <AppText variant="title" accessibilityRole="header">
+            최근 사용
+          </AppText>
+          <ListGroup>
+            {rows.slice(0, 8).map((r) => (
+              <ListItem key={r.session.id}>
+                <View style={styles.recent}>
+                  {hasKnot(r.session.tool) && r.session.completed ? (
+                    <Knot kind={r.session.tool} size={40} mini />
+                  ) : (
+                    <View style={[styles.thumb, { backgroundColor: theme.surfaceAlt }]}>
+                      <Icon name={r.session.tool === 'gonji' ? 'hand' : r.session.tool === 'breath' ? 'breath' : 'listen'} size={18} color={theme.textSecondary} />
+                    </View>
+                  )}
+                  <View style={styles.recentText}>
+                    <View style={styles.rowBetween}>
+                      <AppText variant="bodyStrong">{TOOL_LABELS[r.session.tool]}</AppText>
+                      <AppText variant="caption" color="textSecondary" style={styles.time}>
+                        {formatDateShort(r.session.started_at)}
+                      </AppText>
+                    </View>
+                    <AppText variant="caption" color="textSecondary">
+                      {r.session.completed ? (hasKnot(r.session.tool) ? '매듭 하나' : '끝까지 마침') : '중간에 멈춤 · 매듭 없음'}
+                      {r.before ? ` · 전: ${MOOD_LABELS[r.before]}` : ''}
+                      {r.after ? ` → 후: ${MOOD_LABELS[r.after]}` : ''}
+                    </AppText>
+                  </View>
+                </View>
+              </ListItem>
+            ))}
+          </ListGroup>
+        </View>
+      ) : null}
 
-      <BigButton title="설정" size="md" tone="secondary" onPress={() => router.push('/settings')} />
-      <BigButton title="도움받을 곳" size="md" tone="ghost" onPress={() => router.push({ pathname: '/help', params: { from: 'me' } })} />
+      <ListGroup>
+        <ListRow title="설정" onPress={() => router.push('/settings')} />
+        <ListRow title="도움받을 곳" onPress={() => router.push({ pathname: '/help', params: { from: 'me' } })} />
+      </ListGroup>
     </Screen>
   );
 }
 
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={styles.stat}>
+      <AppText variant="title" style={styles.statNum}>
+        {value}
+      </AppText>
+      <AppText variant="caption" color="textSecondary">
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two, height: BAR_MAX + 28, marginTop: Spacing.two },
-  pair: { flex: 1, alignItems: 'center', gap: Spacing.one },
-  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: BAR_MAX },
-  bar: { width: 10, borderRadius: Radius.sm, minHeight: 4 },
-  barLabel: { fontSize: 11, lineHeight: 14 },
-  legend: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one, marginTop: Spacing.one },
-  dot: { width: 10, height: 10, borderRadius: 5, marginLeft: Spacing.two },
+  knots: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one },
+  today: { borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  stats: { flexDirection: 'row', justifyContent: 'space-between' },
+  stat: { flex: 1, alignItems: 'center', gap: Spacing.half },
+  statNum: { fontFamily: FontFamily.numeral, fontVariant: ['tabular-nums'] },
   list: { gap: Spacing.two },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  recent: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  recentText: { flex: 1, gap: Spacing.half },
+  thumb: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two },
+  time: { fontVariant: ['tabular-nums'] },
 });

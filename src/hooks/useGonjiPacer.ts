@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { GonjiVariant } from '@/config/tools';
-import { buildGonjiSchedule, type GonjiEvent, type GonjiHand, type GonjiHapticCue } from '@/pacer/gonjiSchedule';
+import { buildGonjiSchedule, type GonjiEvent, type GonjiHapticCue, type GonjiMotion } from '@/pacer/gonjiSchedule';
 import { runSchedule, type ScheduleController, type SchedulerClock } from '@/pacer/scheduler';
+
+import { usePauseOnBackground } from './useSessionLifecycle';
 
 export interface GonjiPacerState {
   status: 'idle' | 'running' | 'paused' | 'done';
-  /** 비트마다 증가. 손바닥 펄스 애니메이션 트리거 */
+  /** 비트마다 증가. 손 펄스/쥐기 애니메이션 트리거 */
   beatKey: number;
   beatIndex: number;
   bpm: number;
-  hand: GonjiHand | 'both';
-  jamjam: 'squeeze' | 'release' | null;
-  /** 손 바꾸기 안내가 떠야 하는 동안 true */
-  switchNotice: boolean;
+  /** 지금 비트의 동작. 시작 전에는 null */
+  motion: GonjiMotion | null;
   totalMs: number;
   elapsedMs: number;
   /** 사용자가 화면을 탭한 횟수 */
@@ -21,48 +20,28 @@ export interface GonjiPacerState {
 }
 
 export interface UseGonjiPacerOptions {
-  variant: GonjiVariant;
   durationSec: number;
   startBpm?: number;
   endBpm?: number;
-  switchEverySec?: number;
   onCue?: (cue: GonjiHapticCue, event: GonjiEvent) => void;
   onDone?: () => void;
   clock?: SchedulerClock;
   tickMs?: number;
-  switchNoticeMs?: number;
 }
 
-export function useGonjiPacer({
-  variant,
-  durationSec,
-  startBpm,
-  endBpm,
-  switchEverySec,
-  onCue,
-  onDone,
-  clock,
-  tickMs = 250,
-  switchNoticeMs = 2500,
-}: UseGonjiPacerOptions) {
-  const schedule = useMemo(
-    () => buildGonjiSchedule({ variant, durationSec, startBpm, endBpm, switchEverySec }),
-    [variant, durationSec, startBpm, endBpm, switchEverySec],
-  );
+export function useGonjiPacer({ durationSec, startBpm, endBpm, onCue, onDone, clock, tickMs = 250 }: UseGonjiPacerOptions) {
+  const schedule = useMemo(() => buildGonjiSchedule({ durationSec, startBpm, endBpm }), [durationSec, startBpm, endBpm]);
   const [state, setState] = useState<GonjiPacerState>({
     status: 'idle',
     beatKey: 0,
     beatIndex: 0,
     bpm: startBpm ?? 0,
-    hand: variant === 'jamjam' ? 'both' : 'right',
-    jamjam: null,
-    switchNotice: false,
+    motion: null,
     totalMs: schedule.totalMs,
     elapsedMs: 0,
     tapCount: 0,
   });
   const ctrlRef = useRef<ScheduleController | null>(null);
-  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onCueRef = useRef(onCue);
   const onDoneRef = useRef(onDone);
   useEffect(() => {
@@ -70,17 +49,9 @@ export function useGonjiPacer({
     onDoneRef.current = onDone;
   });
 
-  const clearNotice = () => {
-    if (noticeTimer.current) {
-      clearTimeout(noticeTimer.current);
-      noticeTimer.current = null;
-    }
-  };
-
   const stop = useCallback(() => {
     ctrlRef.current?.stop();
     ctrlRef.current = null;
-    clearNotice();
   }, []);
 
   const start = useCallback(() => {
@@ -91,41 +62,31 @@ export function useGonjiPacer({
       elapsedMs: 0,
       tapCount: 0,
       beatIndex: 0,
-      switchNotice: false,
-      hand: variant === 'jamjam' ? 'both' : 'right',
+      motion: null,
       totalMs: schedule.totalMs,
     }));
     ctrlRef.current = runSchedule<GonjiEvent>({
       events: schedule.events,
       totalMs: schedule.totalMs,
       clock,
-      onEvent: (ev) => {
-        onCueRef.current?.(ev.haptic, ev);
-        if (ev.kind === 'switch') {
-          clearNotice();
-          setState((s) => ({ ...s, hand: ev.hand, switchNotice: true }));
-          noticeTimer.current = setTimeout(() => {
-            setState((s) => ({ ...s, switchNotice: false }));
-          }, switchNoticeMs);
-          return;
-        }
+      onEvent: (ev, _index, { late }) => {
+        // 밀려서 늦게 처리된 이벤트는 상태만 따라잡고 진동은 건너뛴다
+        if (!late) onCueRef.current?.(ev.haptic, ev);
         setState((s) => ({
           ...s,
           beatKey: s.beatKey + 1,
           beatIndex: ev.beatIndex,
           bpm: ev.bpm,
-          hand: ev.hand,
-          jamjam: ev.jamjam,
+          motion: ev.motion,
         }));
       },
       onDone: () => {
         ctrlRef.current = null;
-        clearNotice();
-        setState((s) => ({ ...s, status: 'done', elapsedMs: s.totalMs, switchNotice: false }));
+        setState((s) => ({ ...s, status: 'done', elapsedMs: s.totalMs }));
         onDoneRef.current?.();
       },
     });
-  }, [schedule, clock, stop, variant, switchNoticeMs]);
+  }, [schedule, clock, stop]);
 
   const pause = useCallback(() => {
     ctrlRef.current?.pause();
@@ -145,6 +106,8 @@ export function useGonjiPacer({
   const registerTap = useCallback(() => {
     setState((s) => (s.status === 'running' ? { ...s, tapCount: s.tapCount + 1 } : s));
   }, []);
+
+  usePauseOnBackground(state.status === 'running', pause);
 
   useEffect(() => {
     if (state.status !== 'running') return;

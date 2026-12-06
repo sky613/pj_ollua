@@ -33,12 +33,18 @@ export interface EventRow {
   created_at: string;
 }
 
+/** 화면 테마. system 은 기기 설정을 따른다 */
+export type ThemeMode = 'system' | 'light' | 'dark';
+
 export interface Settings {
   /** 무음 모드 기본값 */
   silentDefault: boolean;
   /** 현재 무음 모드 (진정하기 탭 토글) */
   silentMode: boolean;
   hapticStrength: HapticStrength;
+  themeMode: ThemeMode;
+  /** 숨쉬기·곤지곤지·명상 화면의 3D 장면 */
+  effects3d: boolean;
   gonjiStartBpm: number;
   gonjiEndBpm: number;
   onboardingDone: boolean;
@@ -50,6 +56,8 @@ export const DEFAULT_SETTINGS: Settings = {
   silentDefault: true,
   silentMode: true,
   hapticStrength: 'normal',
+  themeMode: 'system',
+  effects3d: true,
   gonjiStartBpm: 80,
   gonjiEndBpm: 50,
   onboardingDone: false,

@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
 
+import { Appearance, Platform } from 'react-native';
+
 import { DEFAULT_SETTINGS, getRepo, type Settings } from '@/db';
 
 interface SettingsContextValue {
@@ -40,6 +42,12 @@ export function SettingsProvider({ children }: PropsWithChildren) {
       alive = false;
     };
   }, []);
+
+  // 네이티브 컨트롤(Switch, 알림창, 키보드)도 고른 테마를 따르게 한다. 웹은 use-color-scheme.web 에서 처리
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    Appearance.setColorScheme(settings.themeMode === 'system' ? 'unspecified' : settings.themeMode);
+  }, [settings.themeMode]);
 
   const update = useCallback(async (patch: Partial<Settings>) => {
     setSettings((s) => ({ ...s, ...patch }));

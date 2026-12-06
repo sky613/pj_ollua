@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
+import { CupMark } from '@/components/CupMark';
 import { Screen } from '@/components/Screen';
 import { Spacing } from '@/constants/theme';
 
@@ -12,9 +13,7 @@ export default function StoriesScreen() {
         이겨낸 이야기
       </AppText>
       <Card alt style={styles.card}>
-        <AppText variant="display" center accessible={false}>
-          🌱
-        </AppText>
+        <CupMark size={48} />
         <AppText variant="title" center>
           곧 열려요
         </AppText>

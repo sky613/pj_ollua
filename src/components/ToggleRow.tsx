@@ -1,4 +1,4 @@
-import { StyleSheet, Switch, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { MinTouch, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -24,7 +24,14 @@ export function ToggleRow({ label, description, value, onChange }: ToggleRowProp
           </AppText>
         ) : null}
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: theme.primary, false: theme.border }} thumbColor={theme.surface} />
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ true: theme.accent, false: theme.border }}
+        thumbColor="#FFFFFF"
+        // react-native-web 는 켜진 상태의 thumb 를 기본 청록으로 칠하므로 따로 지정한다
+        {...(Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {})}
+      />
     </View>
   );
 }

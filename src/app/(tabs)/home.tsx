@@ -5,9 +5,13 @@ import { Alert, Platform, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { BigButton } from '@/components/BigButton';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListGroup';
 import { MoodPicker } from '@/components/MoodPicker';
+import { NAV_PILL_HEIGHT } from '@/components/NavPill';
+import { ToolRoute } from '@/components/ToolRoute';
 import { Screen } from '@/components/Screen';
-import { MOOD_LABELS, recommendTool, type MoodLevel } from '@/config/mood';
+import { QUICK_MEDITATION } from '@/config/meditations';
+import { recommendTool, type MoodLevel } from '@/config/mood';
 import { TOOL_DESCRIPTIONS, TOOL_LABELS, type ToolId } from '@/config/tools';
 import { Spacing } from '@/constants/theme';
 import { getRepo, type SavedMethodRow } from '@/db';
@@ -86,15 +90,16 @@ export default function HomeScreen() {
       ...(level ? { before: String(level) } : {}),
       ...(checkId ? { checkId: String(checkId) } : {}),
     };
+    // 명상도 목록 탭을 거치지 않고 짧은 명상을 바로 연다 (탭을 거치면 before/checkId 가 사라진다)
     if (t === 'meditation') {
-      router.push({ pathname: '/(tabs)/calm', params: { focus: 'meditation' } });
+      router.push({ pathname: '/tool/meditation/[id]', params: { ...params, id: QUICK_MEDITATION.id } });
       return;
     }
     router.push({ pathname: t === 'breath' ? '/tool/breath' : '/tool/gonji', params });
   };
 
   return (
-    <Screen bottomInset={96}>
+    <Screen bottomInset={NAV_PILL_HEIGHT + Spacing.six} fabAware>
       <View style={styles.header}>
         <AppText variant="display" accessibilityRole="header">
           지금 어때요?
@@ -105,23 +110,27 @@ export default function HomeScreen() {
       <MoodPicker value={level} onChange={onPick} />
 
       {level && tool ? (
-        <Card alt accessibilityLabel={`추천: ${TOOL_LABELS[tool]}`}>
-          <AppText variant="caption" color="textSecondary">
-            {MOOD_LABELS[level]} · 추천
-          </AppText>
-          <AppText variant="title">{TOOL_LABELS[tool]}</AppText>
-          <AppText color="textSecondary">{RECOMMEND_COPY[tool]}</AppText>
-          <BigButton
-            title={`${TOOL_LABELS[tool]} 시작`}
-            subtitle={tool === 'meditation' ? '3·5·10분 중 고르기' : '1분'}
-            onPress={() => startTool(tool)}
-            style={{ marginTop: Spacing.two }}
-          />
-        </Card>
+        <View style={styles.rec}>
+          <Card accessibilityLabel={`추천: ${TOOL_LABELS[tool]}`}>
+            <AppText variant="caption" color="textSecondary">
+              지금 맞는 방법
+            </AppText>
+            <Card alt style={styles.recInner}>
+              <AppText variant="title">{TOOL_LABELS[tool]}</AppText>
+              <AppText color="textSecondary">{RECOMMEND_COPY[tool]}</AppText>
+            </Card>
+            <BigButton
+              title={`${TOOL_LABELS[tool]} 시작`}
+              subtitle={tool === 'meditation' ? `${QUICK_MEDITATION.title} ${QUICK_MEDITATION.minutes}분` : '1분'}
+              onPress={() => startTool(tool)}
+            />
+            <ToolRoute first={tool} current={0} />
+          </Card>
+        </View>
       ) : (
         <Card>
           <AppText color="textSecondary">
-            바로 시작하고 싶다면 오른쪽 아래 <AppText variant="bodyStrong">지금 숨쉬기</AppText> 를 눌러요.
+            바로 시작하고 싶다면 아래 <AppText variant="bodyStrong">숨쉬기</AppText> 버튼을 눌러요.
           </AppText>
         </Card>
       )}
@@ -130,16 +139,13 @@ export default function HomeScreen() {
         <AppText variant="title" accessibilityRole="header">
           다른 방법
         </AppText>
-        {(['breath', 'gonji', 'meditation'] as ToolId[])
-          .filter((t) => t !== tool)
-          .map((t) => (
-            <Card key={t} onPress={() => startTool(t)} accessibilityLabel={`${TOOL_LABELS[t]}, ${TOOL_DESCRIPTIONS[t]}`}>
-              <AppText variant="bodyStrong">{TOOL_LABELS[t]}</AppText>
-              <AppText variant="caption" color="textSecondary">
-                {TOOL_DESCRIPTIONS[t]}
-              </AppText>
-            </Card>
-          ))}
+        <ListGroup>
+          {(['breath', 'gonji', 'meditation'] as ToolId[])
+            .filter((t) => t !== tool)
+            .map((t) => (
+              <ListRow key={t} title={TOOL_LABELS[t]} subtitle={TOOL_DESCRIPTIONS[t]} onPress={() => startTool(t)} />
+            ))}
+        </ListGroup>
       </View>
 
       <View style={styles.section}>
@@ -147,7 +153,9 @@ export default function HomeScreen() {
           내가 담아둔 방법
         </AppText>
         {saved.length === 0 ? (
-          <AppText color="textSecondary">도구를 마친 뒤 「담아두기」를 누르면 여기에 모여요.</AppText>
+          <Card>
+            <AppText color="textSecondary">도구를 마친 뒤 「담아두기」를 누르면 여기에 모여요.</AppText>
+          </Card>
         ) : (
           saved.map((s) => (
             <Card key={s.id}>
@@ -170,5 +178,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   header: { gap: Spacing.one },
+  rec: { gap: Spacing.three },
+  recInner: { gap: Spacing.one },
   section: { gap: Spacing.two, marginTop: Spacing.two },
 });

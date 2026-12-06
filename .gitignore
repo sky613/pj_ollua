@@ -44,3 +44,22 @@ example
 
 # local env
 .env
+
+# build outputs (EAS / local builds)
+*.apk
+*.aab
+*.ipa
+
+# signing & service credentials (EAS local credentials, Expo token files)
+credentials.json
+credentials/
+*.keystore
+
+# logs
+*.log
+
+# Windows
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json

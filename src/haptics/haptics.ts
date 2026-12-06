@@ -28,11 +28,9 @@ const SPEC: Record<HapticCue, CueSpec> = {
   // 날숨: 길고 부드러운 시작 + 2초마다 아주 짧은 틱
   exhaleStart: { ios: Haptics.ImpactFeedbackStyle.Soft, android: [0, 220] },
   exhaleTick: { ios: Haptics.ImpactFeedbackStyle.Soft, android: [0, 15] },
-  // 곤지곤지 박자
+  // 곤지곤지 박자: 쥐기는 또렷하게, 펴기는 약하게
   beat: { ios: Haptics.ImpactFeedbackStyle.Medium, android: [0, 45] },
   beatSoft: { ios: Haptics.ImpactFeedbackStyle.Light, android: [0, 25] },
-  // 손 바꾸기: 다른 패턴 (세 번 연속)
-  switchHands: { ios: Haptics.ImpactFeedbackStyle.Heavy, android: [0, 80, 80, 80, 80, 80] },
   complete: { ios: 'notification-success', android: [0, 50, 100, 50, 100, 120] },
   select: { ios: 'selection', android: [0, 15] },
 };

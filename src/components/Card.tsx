@@ -8,12 +8,20 @@ interface CardProps extends PropsWithChildren {
   onPress?: () => void;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** 불투명 흰 카드 (유리 카드 안에 한 번 더 얹을 때, 목록) */
   alt?: boolean;
 }
 
+/** 풍경 위에 뜨는 젖빛 유리 카드. alt 는 불투명 카드 */
 export function Card({ children, onPress, accessibilityLabel, style, alt }: CardProps) {
   const theme = useTheme();
-  const base = [styles.card, { backgroundColor: alt ? theme.surfaceAlt : theme.surface, borderColor: theme.border }, style];
+  const base = [
+    styles.card,
+    alt
+      ? { backgroundColor: theme.surface, borderColor: theme.surface, borderRadius: Radius.lg }
+      : { backgroundColor: theme.glass, borderColor: theme.glassLine },
+    style,
+  ];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
     <Pressable
@@ -28,10 +36,10 @@ export function Card({ children, onPress, accessibilityLabel, style, alt }: Card
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: Radius.md,
+    borderRadius: Radius.xl,
     borderWidth: 1,
-    padding: Spacing.three,
+    padding: Spacing.three + 4,
     gap: Spacing.two,
   },
-  pressed: { opacity: 0.85 },
+  pressed: { transform: [{ scale: 0.98 }] },
 });
