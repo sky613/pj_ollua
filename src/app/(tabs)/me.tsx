@@ -10,19 +10,23 @@ import { ListGroup, ListItem, ListRow } from '@/components/ListGroup';
 import { NAV_PILL_HEIGHT } from '@/components/NavPill';
 import { Screen } from '@/components/Screen';
 import { MOOD_LABELS } from '@/config/mood';
-import { TOOL_LABELS, type ToolId } from '@/config/tools';
+import { TOOL_LABELS } from '@/config/tools';
 import { FontFamily, MaxContentWidth, Spacing } from '@/constants/theme';
-import { getRepo, type SessionWithMood, type Stats } from '@/db';
+import { getRepo, type SessionTool, type SessionWithMood, type Stats, type WorryRow } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDateShort } from '@/lib/format';
+import { useSettings } from '@/lib/SettingsContext';
+import { formatHmKorean } from '@/lib/worryLock';
 
 const KNOT_COLS = 5;
 const KNOT_MAX = 9;
 
-/** 매듭을 남기는 도구 (곤지곤지는 매듭 대신 손 표시) */
-function hasKnot(tool: ToolId): tool is 'breath' | 'meditation' {
-  return tool === 'breath' || tool === 'meditation';
+/** 매듭을 남기는 기록 (곤지곤지는 매듭 대신 손 표시) */
+function hasKnot(tool: SessionTool): tool is 'breath' | 'meditation' | 'unload' {
+  return tool === 'breath' || tool === 'meditation' || tool === 'unload';
 }
+
+const SESSION_LABELS: Record<SessionTool, string> = { ...TOOL_LABELS, unload: '하루 한 줄 비우기' };
 
 function isSameDay(iso: string, now: Date) {
   const d = new Date(iso);
@@ -40,6 +44,8 @@ export default function MeScreen() {
   const [rows, setRows] = useState<SessionWithMood[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [resolved, setResolved] = useState<WorryRow[]>([]);
+  const { settings } = useSettings();
 
   useFocusEffect(
     useCallback(() => {
@@ -47,10 +53,11 @@ export default function MeScreen() {
       (async () => {
         try {
           const repo = await getRepo();
-          const [list, s] = await Promise.all([repo.listSessionsWithMood(30), repo.getStats()]);
+          const [list, s, done] = await Promise.all([repo.listSessionsWithMood(30), repo.getStats(), repo.listResolvedWorries(5)]);
           if (alive) {
             setRows(list);
             setStats(s);
+            setResolved(done);
             setLoadFailed(false);
           }
         } catch {
@@ -90,7 +97,7 @@ export default function MeScreen() {
         ) : (
           <View style={styles.knots} accessible accessibilityLabel={`이번 달 모은 매듭 ${knots.length}개`}>
             {shown.map((r) => (
-              <Knot key={r.session.id} kind={r.session.tool as 'breath' | 'meditation'} size={cell} mini />
+              <Knot key={r.session.id} kind={r.session.tool as 'breath' | 'meditation' | 'unload'} size={cell} mini />
             ))}
             {todayDone ? null : (
               <View style={[styles.today, { width: cell, height: cell, borderRadius: cell / 2, borderColor: theme.textSecondary }]}>
@@ -102,7 +109,7 @@ export default function MeScreen() {
           </View>
         )}
         <AppText variant="caption" color="textSecondary">
-          숨쉬기와 명상을 끝까지 마치면 매듭이 하나씩 모여요.
+          숨쉬기와 명상을 끝까지 마치거나 하루 한 줄을 비우면 매듭이 하나씩 모여요.
         </AppText>
       </Card>
 
@@ -135,7 +142,7 @@ export default function MeScreen() {
                   )}
                   <View style={styles.recentText}>
                     <View style={styles.rowBetween}>
-                      <AppText variant="bodyStrong">{TOOL_LABELS[r.session.tool]}</AppText>
+                      <AppText variant="bodyStrong">{SESSION_LABELS[r.session.tool]}</AppText>
                       <AppText variant="caption" color="textSecondary" style={styles.time}>
                         {formatDateShort(r.session.started_at)}
                       </AppText>
@@ -152,6 +159,38 @@ export default function MeScreen() {
           </ListGroup>
         </View>
       ) : null}
+
+      <View style={styles.list}>
+        <AppText variant="title" accessibilityRole="header">
+          걱정 보관함
+        </AppText>
+        <ListGroup>
+          <ListRow title="보관함 열기" subtitle={`매일 ${formatHmKorean(settings.worryOpenTime)}에 열려요`} onPress={() => router.push('/worry')} />
+          <ListRow title="열림 · 알림 시간" subtitle="설정에서 바꿀 수 있어요" onPress={() => router.push('/settings')} />
+          {resolved.map((w) => (
+            <ListItem key={w.id}>
+              <View style={styles.recentText}>
+                <View style={styles.rowBetween}>
+                  <AppText variant="bodyStrong" style={styles.recentText} numberOfLines={2}>
+                    {w.text}
+                  </AppText>
+                  <AppText variant="caption" color="textSecondary" style={styles.time}>
+                    {w.resolved_at ? formatDateShort(w.resolved_at) : ''}
+                  </AppText>
+                </View>
+                <AppText variant="caption" color="textSecondary">
+                  {w.status === 'released' ? '이제 괜찮아요' : `할 수 있는 일: ${w.action_text ?? ''}`}
+                </AppText>
+              </View>
+            </ListItem>
+          ))}
+        </ListGroup>
+        {resolved.length === 0 ? (
+          <AppText variant="caption" color="textSecondary">
+            정리한 걱정은 여기에 남아요.
+          </AppText>
+        ) : null}
+      </View>
 
       <ListGroup>
         <ListRow title="설정" onPress={() => router.push('/settings')} />

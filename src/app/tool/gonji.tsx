@@ -69,7 +69,7 @@ export default function GonjiScreen() {
   }, [params.autostart, begin]);
 
   // 진행 중에는 화면 자동 잠금을 막는다 (잠기면 진동이 멈춘다)
-  useKeepAwakeWhile(state.status === 'running', 'shimpyo-gonji');
+  useKeepAwakeWhile(state.status === 'running', 'ollua-gonji');
 
   const onClose = () => {
     cancel();

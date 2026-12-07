@@ -1,10 +1,14 @@
 import type { MoodLevel } from '@/config/mood';
 import type { ToolId } from '@/config/tools';
+import { DEFAULT_UNLOAD_REMINDER_TIME, DEFAULT_WORRY_OPEN_TIME } from '@/config/worry';
 import type { HapticStrength } from '@/haptics/haptics';
+
+/** sessions.tool: 진정 도구 + 하루 한 줄 비우기 매듭(unload, 시간 없이 바로 완료) */
+export type SessionTool = ToolId | 'unload';
 
 export interface SessionRow {
   id: number;
-  tool: ToolId;
+  tool: SessionTool;
   variant: string;
   duration_sec: number;
   completed: 0 | 1;
@@ -24,6 +28,31 @@ export interface SavedMethodRow {
   title: string;
   note: string;
   created_at: string;
+}
+
+export type WorryStatus = 'stored' | 'released' | 'actioned';
+export type WorrySource = 'home' | 'widget' | 'unload';
+
+export interface WorryRow {
+  id: number;
+  text: string;
+  created_at: string;
+  status: WorryStatus;
+  action_text: string | null;
+  carried_count: number;
+  source: WorrySource;
+  resolved_at: string | null;
+  /** 잠금 기준 시각: 넣은 시각, 넘기면 넘긴 시각. 이 뒤에 오는 열림 시간부터 볼 수 있다 */
+  held_at: string;
+}
+
+export interface UnloadEntryRow {
+  id: number;
+  text: string;
+  created_at: string;
+  moved_to_worry_id: number | null;
+  /** 이 기록으로 받은 매듭(sessions.id, tool='unload'). 그날 이미 받았으면 null */
+  knot_id: number | null;
 }
 
 export interface EventRow {
@@ -50,6 +79,11 @@ export interface Settings {
   onboardingDone: boolean;
   /** 명상 이어 듣기 위치 (초) */
   meditationProgress: Record<string, number>;
+  /** 걱정 보관함 열림 시간 (HH:MM) */
+  worryOpenTime: string;
+  /** 하루 한 줄 비우기 알림 (기본 꺼짐) */
+  unloadReminderEnabled: boolean;
+  unloadReminderTime: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -62,6 +96,9 @@ export const DEFAULT_SETTINGS: Settings = {
   gonjiEndBpm: 50,
   onboardingDone: false,
   meditationProgress: {},
+  worryOpenTime: DEFAULT_WORRY_OPEN_TIME,
+  unloadReminderEnabled: false,
+  unloadReminderTime: DEFAULT_UNLOAD_REMINDER_TIME,
 };
 
 /** 나 탭에서 보여주는 세션 + 전후 기록 */
@@ -82,7 +119,9 @@ export interface Stats {
 export interface Repo {
   init(): Promise<void>;
 
-  createSession(input: { tool: ToolId; variant: string; durationSec: number }): Promise<number>;
+  createSession(input: { tool: SessionTool; variant: string; durationSec: number }): Promise<number>;
+  /** tool 의 가장 최근 세션 시작 시각 (없으면 null) */
+  lastSessionAt(tool: SessionTool): Promise<string | null>;
   completeSession(id: number, completed: boolean): Promise<void>;
   listSessionsWithMood(limit: number): Promise<SessionWithMood[]>;
 
@@ -92,6 +131,18 @@ export interface Repo {
   listSavedMethods(): Promise<SavedMethodRow[]>;
   addSavedMethod(input: { title: string; note: string }): Promise<number>;
   deleteSavedMethod(id: number): Promise<void>;
+
+  addWorry(input: { text: string; source: WorrySource }): Promise<number>;
+  getWorry(id: number): Promise<WorryRow | null>;
+  /** status 별, 넣은 순서(오래된 것 먼저) */
+  listWorries(status: WorryStatus): Promise<WorryRow[]>;
+  /** 정리한(released / actioned) 걱정, 최근 정리 순 */
+  listResolvedWorries(limit: number): Promise<WorryRow[]>;
+  updateWorry(id: number, patch: Partial<Pick<WorryRow, 'status' | 'action_text' | 'carried_count' | 'held_at' | 'resolved_at'>>): Promise<void>;
+
+  addUnloadEntry(input: { text: string; knotId: number | null }): Promise<number>;
+  getUnloadEntry(id: number): Promise<UnloadEntryRow | null>;
+  setUnloadMovedToWorry(entryId: number, worryId: number): Promise<void>;
 
   getSettings(): Promise<Settings>;
   updateSettings(patch: Partial<Settings>): Promise<Settings>;

@@ -6,15 +6,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { BigButton } from '@/components/BigButton';
 import { CupMark } from '@/components/CupMark';
+import { ToggleRow } from '@/components/ToggleRow';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { markToolEntry } from '@/lib/appTiming';
+import { refreshReminders } from '@/lib/notifications';
 import { useSettings } from '@/lib/SettingsContext';
+import { formatHmKorean } from '@/lib/worryLock';
 
 const PAGES = [
   {
     title: '불안이 올라오는 순간,\n1분이면 돼요',
-    body: '쉼표는 숨과 손처럼 지금 바로 쓸 수 있는 몸의 방법으로 마음을 가라앉히도록 도와요.',
+    body: 'OLLUA는 숨과 손처럼 지금 바로 쓸 수 있는 몸의 방법으로 마음을 가라앉히도록 도와요.',
   },
   {
     title: '화면을 보지 않아도\n진동이 안내해요',
@@ -29,7 +32,7 @@ const PAGES = [
 export default function OnboardingScreen() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
-  const { update } = useSettings();
+  const { settings, update } = useSettings();
   const [page, setPage] = useState(0);
   const ref = useRef<ComponentRef<typeof ScrollView>>(null);
   const pageWidth = Math.min(width, MaxContentWidth);
@@ -81,6 +84,17 @@ export default function OnboardingScreen() {
         </View>
 
         <View style={styles.actions}>
+          {last ? (
+            <ToggleRow
+              label="하루 한 줄 비우기 알림"
+              description={`${formatHmKorean(settings.unloadReminderTime)}에 하루 한 번. 나중에 설정에서 바꿀 수 있어요.`}
+              value={settings.unloadReminderEnabled}
+              onChange={async (v) => {
+                await update({ unloadReminderEnabled: v });
+                await refreshReminders(v);
+              }}
+            />
+          ) : null}
           {last ? (
             <BigButton title="1분 숨쉬기 체험하기" subtitle="진동과 함께 바로 시작" onPress={() => finish(true)} />
           ) : (

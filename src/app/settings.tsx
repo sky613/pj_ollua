@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { BackBar } from '@/components/BackBar';
@@ -11,12 +12,15 @@ import { Segmented } from '@/components/Segmented';
 import { ToggleRow } from '@/components/ToggleRow';
 import { MEDICAL_DISCLAIMER } from '@/config/helplines';
 import { GONJI_DEFAULTS } from '@/config/tools';
+import { LATE_OPEN_NOTICE, TIME_STEP_MIN } from '@/config/worry';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import type { ThemeMode } from '@/db';
 import { playHaptic, type HapticStrength } from '@/haptics/haptics';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDateShort } from '@/lib/format';
+import { ensureNotificationPermission, refreshReminders } from '@/lib/notifications';
 import { useSettings } from '@/lib/SettingsContext';
+import { formatHmKorean, isLateOpenTime, shiftHm } from '@/lib/worryLock';
 
 const STEP = 5;
 
@@ -46,8 +50,41 @@ function Stepper({ label, value, onChange, min, max }: { label: string; value: n
   );
 }
 
+/** 30분 단위 시간 조절. 하루를 넘으면 반대쪽으로 돈다 */
+function TimeStepper({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const theme = useTheme();
+  const btn = (text: string, delta: number) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label} ${TIME_STEP_MIN}분 ${delta > 0 ? '늦추기' : '당기기'}`}
+      onPress={() => onChange(shiftHm(value, delta))}
+      style={[styles.stepBtn, { backgroundColor: theme.surfaceAlt, borderColor: theme.border }]}>
+      <AppText variant="title">{text}</AppText>
+    </Pressable>
+  );
+  return (
+    <View style={styles.stepRow}>
+      <AppText variant="bodyStrong" style={{ flex: 1 }}>
+        {label}
+      </AppText>
+      {btn('−', -TIME_STEP_MIN)}
+      <AppText variant="bodyStrong" style={styles.timeValue} accessibilityLabel={`${label} ${formatHmKorean(value)}`}>
+        {formatHmKorean(value)}
+      </AppText>
+      {btn('+', TIME_STEP_MIN)}
+    </View>
+  );
+}
+
 export default function SettingsScreen() {
   const { settings, update } = useSettings();
+  const [permissionOff, setPermissionOff] = useState(false);
+
+  const updateReminders = async (patch: Partial<typeof settings>, ask = false) => {
+    await update(patch);
+    await refreshReminders(ask);
+    if (ask && Platform.OS !== 'web') setPermissionOff(!(await ensureNotificationPermission(false)));
+  };
 
   const setStart = (v: number) => update({ gonjiStartBpm: v, gonjiEndBpm: Math.min(settings.gonjiEndBpm, v) });
   const setEnd = (v: number) => update({ gonjiEndBpm: v, gonjiStartBpm: Math.max(settings.gonjiStartBpm, v) });
@@ -58,6 +95,36 @@ export default function SettingsScreen() {
       <AppText variant="display" accessibilityRole="header">
         설정
       </AppText>
+
+      <Card>
+        <AppText variant="bodyStrong">걱정 보관함 열림 시간</AppText>
+        <AppText variant="caption" color="textSecondary">
+          이 시간에 넣어 둔 걱정이 열리고, 보관함에 걱정이 있을 때만 알림이 한 번 와요.
+        </AppText>
+        <TimeStepper label="열림" value={settings.worryOpenTime} onChange={(v) => void updateReminders({ worryOpenTime: v })} />
+        {isLateOpenTime(settings.worryOpenTime) ? (
+          <AppText variant="caption" color="primaryStrong" accessibilityLiveRegion="polite">
+            {LATE_OPEN_NOTICE}
+          </AppText>
+        ) : null}
+      </Card>
+
+      <Card>
+        <ToggleRow
+          label="하루 한 줄 비우기 알림"
+          description="정한 시간에 하루 한 번만 알려 드려요."
+          value={settings.unloadReminderEnabled}
+          onChange={(v) => void updateReminders({ unloadReminderEnabled: v }, v)}
+        />
+        {settings.unloadReminderEnabled ? (
+          <TimeStepper label="알림" value={settings.unloadReminderTime} onChange={(v) => void updateReminders({ unloadReminderTime: v })} />
+        ) : null}
+        {permissionOff && settings.unloadReminderEnabled ? (
+          <AppText variant="caption" color="danger">
+            알림 권한이 꺼져 있어요. 기기 설정에서 OLLUA 알림을 켜 주세요.
+          </AppText>
+        ) : null}
+      </Card>
 
       <Card>
         <ToggleRow
@@ -159,4 +226,5 @@ const styles = StyleSheet.create({
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   stepBtn: { width: MinTouch, height: MinTouch, borderRadius: Radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   stepValue: { width: 56, textAlign: 'center' },
+  timeValue: { minWidth: 110, textAlign: 'center' },
 });

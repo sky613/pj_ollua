@@ -12,11 +12,16 @@ import {
   type SessionWithMood,
   type Settings,
   type Stats,
+  type UnloadEntryRow,
+  type WorryRow,
+  type WorrySource,
+  type WorryStatus,
 } from './types';
 import { computeStats } from './stats';
 
+// 이름 변경 후에도 기존 기기의 기록을 이어 쓰도록 파일명은 유지한다.
 const DB_NAME = 'shimpyo.db';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 /**
  * 암호화(SQLCipher)는 2단계에서 config plugin 으로 켠다.
@@ -71,7 +76,32 @@ export class SqliteRepo implements Repo {
           created_at TEXT NOT NULL
         );
       `);
-      await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+      await db.execAsync('PRAGMA user_version = 1');
+    }
+    if (version < 2) {
+      // 걱정 보관함 · 하루 한 줄 비우기. 매듭은 sessions(tool='unload') 행이다
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS worries (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          text TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'stored',
+          action_text TEXT,
+          carried_count INTEGER NOT NULL DEFAULT 0,
+          source TEXT NOT NULL,
+          resolved_at TEXT,
+          held_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_worries_status ON worries(status, created_at);
+        CREATE TABLE IF NOT EXISTS unload_entries (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          text TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          moved_to_worry_id INTEGER REFERENCES worries(id),
+          knot_id INTEGER REFERENCES sessions(id)
+        );
+        PRAGMA user_version = ${SCHEMA_VERSION};
+      `);
     }
     this.db = db;
   }
@@ -89,6 +119,67 @@ export class SqliteRepo implements Repo {
 
   async completeSession(id: number, completed: boolean) {
     await this.conn.runAsync('UPDATE sessions SET completed = ? WHERE id = ?', completed ? 1 : 0, id);
+  }
+
+  async lastSessionAt(tool: SessionRow['tool']) {
+    const row = await this.conn.getFirstAsync<{ at: string | null }>('SELECT MAX(started_at) AS at FROM sessions WHERE tool = ?', tool);
+    return row?.at ?? null;
+  }
+
+  async addWorry(input: { text: string; source: WorrySource }) {
+    const now = new Date().toISOString();
+    const r = await this.conn.runAsync(
+      "INSERT INTO worries (text, created_at, status, carried_count, source, held_at) VALUES (?, ?, 'stored', 0, ?, ?)",
+      input.text,
+      now,
+      input.source,
+      now,
+    );
+    return r.lastInsertRowId;
+  }
+
+  async getWorry(id: number) {
+    return this.conn.getFirstAsync<WorryRow>('SELECT * FROM worries WHERE id = ?', id);
+  }
+
+  async listWorries(status: WorryStatus) {
+    return this.conn.getAllAsync<WorryRow>('SELECT * FROM worries WHERE status = ? ORDER BY created_at, id', status);
+  }
+
+  async listResolvedWorries(limit: number) {
+    return this.conn.getAllAsync<WorryRow>(
+      "SELECT * FROM worries WHERE status != 'stored' ORDER BY resolved_at DESC, id DESC LIMIT ?",
+      limit,
+    );
+  }
+
+  async updateWorry(id: number, patch: Partial<Pick<WorryRow, 'status' | 'action_text' | 'carried_count' | 'held_at' | 'resolved_at'>>) {
+    // 컬럼 이름은 타입으로 정해진 키만 들어온다
+    const entries = Object.entries(patch).filter(([, v]) => v !== undefined);
+    if (!entries.length) return;
+    await this.conn.runAsync(
+      `UPDATE worries SET ${entries.map(([k]) => `${k} = ?`).join(', ')} WHERE id = ?`,
+      ...entries.map(([, v]) => v as string | number | null),
+      id,
+    );
+  }
+
+  async addUnloadEntry(input: { text: string; knotId: number | null }) {
+    const r = await this.conn.runAsync(
+      'INSERT INTO unload_entries (text, created_at, knot_id) VALUES (?, ?, ?)',
+      input.text,
+      new Date().toISOString(),
+      input.knotId,
+    );
+    return r.lastInsertRowId;
+  }
+
+  async getUnloadEntry(id: number) {
+    return this.conn.getFirstAsync<UnloadEntryRow>('SELECT * FROM unload_entries WHERE id = ?', id);
+  }
+
+  async setUnloadMovedToWorry(entryId: number, worryId: number) {
+    await this.conn.runAsync('UPDATE unload_entries SET moved_to_worry_id = ? WHERE id = ?', worryId, entryId);
   }
 
   async listSessionsWithMood(limit: number): Promise<SessionWithMood[]> {

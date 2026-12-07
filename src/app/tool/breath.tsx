@@ -124,7 +124,7 @@ export default function BreathScreen() {
   };
 
   // 진행 중에는 화면 자동 잠금을 막는다 (잠기면 진동이 멈춘다)
-  useKeepAwakeWhile(state.status === 'running', 'shimpyo-breath');
+  useKeepAwakeWhile(state.status === 'running', 'ollua-breath');
 
   const running = state.status === 'running' || state.status === 'paused';
   const remaining = state.totalMs - state.elapsedMs;

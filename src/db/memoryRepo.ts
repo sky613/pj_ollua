@@ -10,6 +10,10 @@ import {
   type SessionWithMood,
   type Settings,
   type Stats,
+  type UnloadEntryRow,
+  type WorryRow,
+  type WorrySource,
+  type WorryStatus,
 } from './types';
 import { computeStats } from './stats';
 
@@ -22,6 +26,8 @@ export class MemoryRepo implements Repo {
   private moods: MoodCheckRow[] = [];
   private saved: SavedMethodRow[] = [];
   private events: EventRow[] = [];
+  private worries: WorryRow[] = [];
+  private unloads: UnloadEntryRow[] = [];
   private settings: Settings = { ...DEFAULT_SETTINGS };
   private seq = 0;
 
@@ -43,6 +49,69 @@ export class MemoryRepo implements Repo {
   async completeSession(id: number, completed: boolean) {
     const s = this.sessions.find((x) => x.id === id);
     if (s) s.completed = completed ? 1 : 0;
+  }
+
+  async lastSessionAt(tool: SessionRow['tool']) {
+    const times = this.sessions.filter((s) => s.tool === tool).map((s) => s.started_at);
+    return times.length ? times.sort().at(-1)! : null;
+  }
+
+  async addWorry(input: { text: string; source: WorrySource }) {
+    const id = ++this.seq;
+    const now = new Date().toISOString();
+    this.worries.push({
+      id,
+      text: input.text,
+      created_at: now,
+      status: 'stored',
+      action_text: null,
+      carried_count: 0,
+      source: input.source,
+      resolved_at: null,
+      held_at: now,
+    });
+    return id;
+  }
+
+  async getWorry(id: number) {
+    const w = this.worries.find((x) => x.id === id);
+    return w ? { ...w } : null;
+  }
+
+  async listWorries(status: WorryStatus) {
+    return this.worries
+      .filter((w) => w.status === status)
+      .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id)
+      .map((w) => ({ ...w }));
+  }
+
+  async listResolvedWorries(limit: number) {
+    return this.worries
+      .filter((w) => w.status !== 'stored')
+      .sort((a, b) => (b.resolved_at ?? '').localeCompare(a.resolved_at ?? '') || b.id - a.id)
+      .slice(0, limit)
+      .map((w) => ({ ...w }));
+  }
+
+  async updateWorry(id: number, patch: Partial<Pick<WorryRow, 'status' | 'action_text' | 'carried_count' | 'held_at' | 'resolved_at'>>) {
+    const w = this.worries.find((x) => x.id === id);
+    if (w) Object.assign(w, patch);
+  }
+
+  async addUnloadEntry(input: { text: string; knotId: number | null }) {
+    const id = ++this.seq;
+    this.unloads.push({ id, text: input.text, created_at: new Date().toISOString(), moved_to_worry_id: null, knot_id: input.knotId });
+    return id;
+  }
+
+  async getUnloadEntry(id: number) {
+    const e = this.unloads.find((x) => x.id === id);
+    return e ? { ...e } : null;
+  }
+
+  async setUnloadMovedToWorry(entryId: number, worryId: number) {
+    const e = this.unloads.find((x) => x.id === entryId);
+    if (e) e.moved_to_worry_id = worryId;
   }
 
   async listSessionsWithMood(limit: number): Promise<SessionWithMood[]> {

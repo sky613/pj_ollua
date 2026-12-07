@@ -70,7 +70,7 @@ export default function MeditationScreen() {
         sessionIdRef.current = null;
       }
       try {
-        player.setActiveForLockScreen(true, { title: meditation.title, artist: '쉼표' });
+        player.setActiveForLockScreen(true, { title: meditation.title, artist: 'OLLUA' });
       } catch {
         // lock screen metadata is optional
       }

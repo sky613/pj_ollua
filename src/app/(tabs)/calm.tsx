@@ -68,6 +68,18 @@ export default function CalmScreen() {
         ))}
       </View>
 
+      <Card style={styles.section} onPress={() => router.push('/unload')} accessibilityLabel="하루 한 줄 비우기. 내일로 넘길 것 하나만 적어요">
+        <View style={styles.unloadRow}>
+          <View style={styles.unloadText}>
+            <AppText variant="bodyStrong">하루 한 줄 비우기</AppText>
+            <AppText variant="caption" color="textSecondary">
+              내일로 넘길 것 하나만 적고 내려놓아요
+            </AppText>
+          </View>
+          <Icon name="chevron" size={18} color={theme.textSecondary} />
+        </View>
+      </Card>
+
       <Card style={styles.section}>
         <AppText variant="title" accessibilityRole="header">
           명상
@@ -144,6 +156,8 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.97 }] },
   section: { gap: Spacing.two, marginTop: Spacing.three },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  unloadRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  unloadText: { flex: 1, gap: Spacing.half },
   chip: {
     minHeight: 36,
     paddingHorizontal: Spacing.three,

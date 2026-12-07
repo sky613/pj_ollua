@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Newsreader:opsz,wght@6..72,400&display=swap">
-<title>쉼표 디자인 북 · 들판의 유리창</title>
+<title>OLLUA 디자인 북 · 들판의 유리창</title>
 <style>
   /* =========================================================
      방향: 들판의 유리창 (Glass over Field)
@@ -316,12 +316,12 @@
   <header class="hero">
     <svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#landWide"/></svg>
     <div class="hero-meta">
-      <span class="chip"><span class="ic"><svg><use href="#i-cup"/></svg></span>쉼표 디자인 북</span>
+      <span class="chip"><span class="ic"><svg><use href="#i-cup"/></svg></span>OLLUA 디자인 북</span>
       <span class="chip" style="padding-left:16px">앱 적용 · 2026-12-06</span>
     </div>
     <div class="hero-card">
       <h1>들판의 유리창</h1>
-      <p>카멜 들판 풍경 위에 젖빛 유리 카드를 얹고, 숫자는 크고 가볍게 씁니다. 카멜 + 화이트는 그대로 두고 선택과 주 행동은 꿀빛 카멜이 맡아요. 보내 주신 레퍼런스의 공기감을 쉼표에 옮긴 시안입니다. 풍경은 지금 시각에 맞춰 새벽 · 낮 · 노을 · 밤으로 바뀌어요(오른쪽 아래에서 미리보기). 디자인 북은 라이트 기준이며, 앱에는 다크 모드도 있어요.</p>
+      <p>카멜 들판 풍경 위에 젖빛 유리 카드를 얹고, 숫자는 크고 가볍게 씁니다. 카멜 + 화이트는 그대로 두고 선택과 주 행동은 꿀빛 카멜이 맡아요. 보내 주신 레퍼런스의 공기감을 OLLUA에 옮긴 시안입니다. 풍경은 지금 시각에 맞춰 새벽 · 낮 · 노을 · 밤으로 바뀌어요(오른쪽 아래에서 미리보기). 디자인 북은 라이트 기준이며, 앱에는 다크 모드도 있어요.</p>
     </div>
   </header>
 
@@ -430,7 +430,7 @@
         <svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#land"/></svg>
         <div class="ui">
           <div class="status"><span class="island"></span></div>
-          <div class="topbar"><span class="chip"><span class="ic"><svg><use href="#i-cup"/></svg></span>쉼표</span><span class="iconbtn"><svg><use href="#i-gear"/></svg></span></div>
+          <div class="topbar"><span class="chip"><span class="ic"><svg><use href="#i-cup"/></svg></span>OLLUA</span><span class="iconbtn"><svg><use href="#i-gear"/></svg></span></div>
           <div class="pad">
             <div style="padding:8px 4px 0"><div class="t-display">지금 어때요?</div><div class="t-cap" style="margin-top:6px;font-size:15px">하나를 고르면 맞는 방법을 알려드려요.</div></div>
             <div class="moods" data-moods></div>
@@ -954,6 +954,7 @@
     });
   })();
 
+  // 이름 변경 후에도 저장된 디자인 메모를 유지한다.
   const KEY = 'shimpyo-design-book-v2-notes';
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
   const notes = [...document.querySelectorAll('[data-note]')];

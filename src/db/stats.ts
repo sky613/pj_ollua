@@ -1,7 +1,9 @@
 import type { EventRow, MoodCheckRow, SessionRow, Stats } from './types';
 
 /** 측정값 계산. sqlite / memory 양쪽에서 공유한다. */
-export function computeStats(sessions: SessionRow[], moods: MoodCheckRow[], events: EventRow[]): Stats {
+export function computeStats(allSessions: SessionRow[], moods: MoodCheckRow[], events: EventRow[]): Stats {
+  // 하루 한 줄 비우기 매듭(unload)은 진정 도구 세션이 아니라서 통계에서 뺀다
+  const sessions = allSessions.filter((s) => s.tool !== 'unload');
   const totalSessions = sessions.length;
   const completedSessions = sessions.filter((s) => s.completed === 1).length;
 

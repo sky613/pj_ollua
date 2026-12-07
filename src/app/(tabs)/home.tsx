@@ -9,6 +9,7 @@ import { ListGroup, ListRow } from '@/components/ListGroup';
 import { MoodPicker } from '@/components/MoodPicker';
 import { NAV_PILL_HEIGHT } from '@/components/NavPill';
 import { ToolRoute } from '@/components/ToolRoute';
+import { WorryQuickAdd } from '@/components/WorryQuickAdd';
 import { Screen } from '@/components/Screen';
 import { QUICK_MEDITATION } from '@/config/meditations';
 import { recommendTool, type MoodLevel } from '@/config/mood';
@@ -134,6 +135,8 @@ export default function HomeScreen() {
           </AppText>
         </Card>
       )}
+
+      <WorryQuickAdd />
 
       <View style={styles.section}>
         <AppText variant="title" accessibilityRole="header">

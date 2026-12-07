@@ -9,7 +9,7 @@ interface CupMarkProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** 위에서 본 컵: 테두리 링 + 가운데 거품 원. 쉼표의 표식으로 쓴다. */
+/** 위에서 본 컵: 테두리 링 + 가운데 거품 원. OLLUA의 표식으로 쓴다. */
 export function CupMark({ size, color, style }: CupMarkProps) {
   const theme = useTheme();
   const rim = color ?? theme.primaryStrong;

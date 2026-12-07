@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-쉼표 (Shimpyo): an Expo / React Native MVP that helps users calm anxiety in about a minute through breathing, hand squeezing (곤지곤지: clench and open both hands to a haptic beat), and short guided meditations. There is **no server**; all data lives on-device in SQLite. UI text, comments, and docs are written in Korean.
+OLLUA: an Expo / React Native MVP that helps users calm anxiety in about a minute through breathing, hand squeezing (곤지곤지: clench and open both hands to a haptic beat), and short guided meditations. There is **no server**; all data lives on-device in SQLite. UI text, comments, and docs are written in Korean.
 
 Stack: Expo SDK 58, React Native 0.88, React 19.3, Expo Router (typed routes), TypeScript, Reanimated 4, React Compiler enabled (`app.json` → `experiments`).
 
@@ -14,12 +14,12 @@ Expo ships breaking changes every SDK release. Before touching an Expo/EAS/RN AP
 
 ## Commands
 
-Development runs in Docker. Metro runs in the container; the app is viewed in Expo Go on a phone or in a browser. `node_modules` lives in a named volume (`pj_shimpyo_node_modules`), so the host has no usable `node_modules`.
+Development runs in Docker. Metro runs in the container; the app is viewed in Expo Go on a phone or in a browser. `node_modules` lives in a named volume (`pj_ollua_node_modules`), so the host has no usable `node_modules`.
 
 ```bash
 # .env needs HOST_LAN_IP=<this machine's LAN IP> so Expo Go on a phone can reach Metro
 docker compose run --rm app pnpm install         # first time / after dependency changes
-docker compose up -d                             # Metro on :8081 (container pj_shimpyo-metro)
+docker compose up -d                             # Metro on :8081 (container pj_ollua-metro)
 docker compose logs -f app                       # QR code + Metro logs
 
 docker compose run --rm app pnpm typecheck                             # tsc --noEmit
@@ -30,7 +30,7 @@ docker compose down              # stop
 docker compose down -v --rmi local   # remove this project's container, network, volumes, image
 ```
 
-The compose project name `pj_shimpyo` prefixes every Docker resource and is used as the `com.docker.compose.project` label, to keep it apart from other projects on the machine.
+The compose project name `pj_ollua` prefixes every Docker resource and is used as the `com.docker.compose.project` label, to keep it apart from other projects on the machine.
 
 The package manager is pnpm (version pinned in `package.json` `packageManager` and the `Dockerfile`; keep them equal). pnpm 11+ reads its settings from `pnpm-workspace.yaml`, not `.npmrc`: `nodeLinker: hoisted` gives an npm-style flat `node_modules` for React Native compatibility, and `allowBuilds` lists the dependencies allowed to run install scripts. The pnpm store lives inside the `node_modules` volume (`pnpm_config_store_dir` in `docker-compose.yml`) so packages are hard-linked rather than copied.
 

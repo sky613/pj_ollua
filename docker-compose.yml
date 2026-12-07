@@ -1,13 +1,13 @@
-# 프로젝트 이름 = 모든 리소스 접두사 (pj_shimpyo_*) 이자 com.docker.compose.project 라벨.
+# 프로젝트 이름 = 모든 리소스 접두사 (pj_ollua_*) 이자 com.docker.compose.project 라벨.
 # 다른 프로젝트와 구별용. 이 프로젝트 리소스만 지우기: docker compose down -v --rmi local
-name: pj_shimpyo
+name: pj_ollua
 services:
   app:
     build: .
-    image: pj_shimpyo-app:dev
-    container_name: pj_shimpyo-metro
+    image: pj_ollua-app:dev
+    container_name: pj_ollua-metro
     labels:
-      - "project=pj_shimpyo"
+      - "project=pj_ollua"
     working_dir: /app
     volumes:
       - .:/app

@@ -5,6 +5,7 @@
  *
  * 숨쉬기: 4방향 6겹. 숨 한 번(또는 몇 번)에 한 겹.
  * 명상:   8방향 35올. 재생 위치를 따라 한 올씩 이어 그린다.
+ * 한 줄 비우기: 3방향의 가벼운 매듭. 다 그려진 상태로만 쓴다.
  */
 export interface KnotLine {
   d: string;
@@ -12,7 +13,7 @@ export interface KnotLine {
 }
 /** 한 번에 함께 그려지는 묶음 (예: 꽃잎 4장) */
 export type KnotStrand = KnotLine[];
-export type KnotKind = 'breath' | 'meditation';
+export type KnotKind = 'breath' | 'meditation' | 'unload';
 
 type Pt = [number, number];
 
@@ -135,6 +136,12 @@ export const KNOTS: Record<KnotKind, KnotStrand[]> = {
     ...all(8, (k) => [around(M_LOOP, k, 8)]),
     [scallop(94, 32, 6)],
     ...all(8, (k) => [around(M_CURL, k, 8)]),
+  ],
+  unload: [
+    [line(circlePts(0, 0, 8))],
+    all(3, (k) => around(B_PETAL, k, 3)),
+    all(3, (k) => ringAt(90 + 120 * k, 50, 15)),
+    [scallop(80, 12, 12)],
   ],
 };
 

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "쉼표",
-    "slug": "shimpyo",
+    "name": "OLLUA",
+    "slug": "ollua",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "shimpyo",
+    "scheme": "ollua",
     "userInterfaceStyle": "automatic",
     "runtimeVersion": {
       "policy": "fingerprint"
@@ -57,20 +57,13 @@
           "useSQLCipher": false
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "extra": {
-      "eas": {
-        "projectId": "57469df1-47a2-42bd-bf3b-3251419f40ad"
-      }
-    },
-    "owner": "sky613",
-    "updates": {
-      "url": "https://u.expo.dev/57469df1-47a2-42bd-bf3b-3251419f40ad"
-    }
+    "owner": "sky613"
   }
 }
