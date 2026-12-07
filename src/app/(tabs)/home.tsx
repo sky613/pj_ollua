@@ -21,7 +21,6 @@ import { markToolEntry } from '@/lib/appTiming';
 
 const RECOMMEND_COPY: Record<ToolId, string> = {
   breath: '숨을 먼저 고르면 몸이 먼저 가라앉아요.',
-  gonji: '손을 움직이면 생각에서 몸으로 돌아올 수 있어요.',
   meditation: '짧은 명상으로 지금의 편안함을 조금 더 머물게 해요.',
 };
 
@@ -96,7 +95,7 @@ export default function HomeScreen() {
       router.push({ pathname: '/tool/meditation/[id]', params: { ...params, id: QUICK_MEDITATION.id } });
       return;
     }
-    router.push({ pathname: t === 'breath' ? '/tool/breath' : '/tool/gonji', params });
+    router.push({ pathname: '/tool/breath', params });
   };
 
   return (
@@ -143,7 +142,7 @@ export default function HomeScreen() {
           다른 방법
         </AppText>
         <ListGroup>
-          {(['breath', 'gonji', 'meditation'] as ToolId[])
+          {(['breath', 'meditation'] as ToolId[])
             .filter((t) => t !== tool)
             .map((t) => (
               <ListRow key={t} title={TOOL_LABELS[t]} subtitle={TOOL_DESCRIPTIONS[t]} onPress={() => startTool(t)} />

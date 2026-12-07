@@ -7,8 +7,8 @@ import { AppText } from './AppText';
 import { Icon } from './Icon';
 
 interface ToolTopBarProps {
-  title: string;
-  /** 오른쪽 작은 칩 (예: "기본 4-6", "1분") */
+  title?: string;
+  /** 오른쪽 작은 칩 (예: "기본 3-5", "1분") */
   chip?: string;
   onClose: () => void;
   /** 닫기 대신 뒤로 화살표 */
@@ -32,9 +32,11 @@ export function ToolTopBar({ title, chip, onClose, back }: ToolTopBarProps) {
         ]}>
         <Icon name={back ? 'back' : 'close'} size={18} color={theme.text} />
       </Pressable>
-      <AppText variant="bodyStrong" accessibilityRole="header" style={styles.title} numberOfLines={1}>
-        {title}
-      </AppText>
+      {title ? (
+        <AppText variant="bodyStrong" accessibilityRole="header" style={styles.title} numberOfLines={1}>
+          {title}
+        </AppText>
+      ) : null}
       {chip ? (
         <View style={[styles.chip, { backgroundColor: theme.glassStrong, borderColor: theme.glassLine }]}>
           <AppText variant="caption">{chip}</AppText>

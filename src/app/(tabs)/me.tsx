@@ -12,7 +12,7 @@ import { Screen } from '@/components/Screen';
 import { MOOD_LABELS } from '@/config/mood';
 import { TOOL_LABELS } from '@/config/tools';
 import { FontFamily, MaxContentWidth, Spacing } from '@/constants/theme';
-import { getRepo, type SessionTool, type SessionWithMood, type Stats, type WorryRow } from '@/db';
+import { getRepo, type KnotAwardRow, type SessionTool, type SessionWithMood, type Stats, type WorryRow } from '@/db';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDateShort } from '@/lib/format';
 import { useSettings } from '@/lib/SettingsContext';
@@ -26,7 +26,7 @@ function hasKnot(tool: SessionTool): tool is 'breath' | 'meditation' | 'unload' 
   return tool === 'breath' || tool === 'meditation' || tool === 'unload';
 }
 
-const SESSION_LABELS: Record<SessionTool, string> = { ...TOOL_LABELS, unload: '하루 한 줄 비우기' };
+const SESSION_LABELS: Record<SessionTool, string> = { ...TOOL_LABELS, gonji: '손 곤지곤지', unload: '하루 한 줄 비우기' };
 
 function isSameDay(iso: string, now: Date) {
   const d = new Date(iso);
@@ -41,6 +41,7 @@ function isSameMonth(iso: string, now: Date) {
 export default function MeScreen() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
+  const [awards, setAwards] = useState<KnotAwardRow[]>([]);
   const [rows, setRows] = useState<SessionWithMood[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -53,9 +54,10 @@ export default function MeScreen() {
       (async () => {
         try {
           const repo = await getRepo();
-          const [list, s, done] = await Promise.all([repo.listSessionsWithMood(30), repo.getStats(), repo.listResolvedWorries(5)]);
+          const [list, s, done, collected] = await Promise.all([repo.listSessionsWithMood(30), repo.getStats(), repo.listResolvedWorries(5), repo.listKnotAwards()]);
           if (alive) {
             setRows(list);
+            setAwards(collected);
             setStats(s);
             setResolved(done);
             setLoadFailed(false);
@@ -70,11 +72,12 @@ export default function MeScreen() {
     }, []),
   );
 
-  // 모은 매듭: 이번 달 끝까지 마친 숨쉬기·명상
+  // 기존 월별 패널에 새로 받은 무늬만 연결한다.
   const now = new Date();
   const knots = rows.filter((r) => r.session.completed && hasKnot(r.session.tool) && isSameMonth(r.session.started_at, now));
   const todayDone = knots.some((r) => isSameDay(r.session.started_at, now));
   const shown = knots.slice(0, todayDone ? KNOT_MAX : KNOT_MAX - 1);
+  const earnedBySession = new Map(awards.map((a) => [a.session_id, a.design_id]));
   const cell = Math.floor((Math.min(width, MaxContentWidth) - Spacing.three * 2 - 40 - Spacing.two * (KNOT_COLS - 1)) / KNOT_COLS);
 
   return (
@@ -97,13 +100,11 @@ export default function MeScreen() {
         ) : (
           <View style={styles.knots} accessible accessibilityLabel={`이번 달 모은 매듭 ${knots.length}개`}>
             {shown.map((r) => (
-              <Knot key={r.session.id} kind={r.session.tool as 'breath' | 'meditation' | 'unload'} size={cell} mini />
+              <Knot key={r.session.id} kind={r.session.tool as 'breath' | 'meditation' | 'unload'} designId={earnedBySession.get(r.session.id)} size={cell} mini />
             ))}
             {todayDone ? null : (
               <View style={[styles.today, { width: cell, height: cell, borderRadius: cell / 2, borderColor: theme.textSecondary }]}>
-                <AppText variant="caption" color="textSecondary">
-                  오늘
-                </AppText>
+                <AppText variant="caption" color="textSecondary">오늘</AppText>
               </View>
             )}
           </View>
@@ -134,7 +135,7 @@ export default function MeScreen() {
               <ListItem key={r.session.id}>
                 <View style={styles.recent}>
                   {hasKnot(r.session.tool) && r.session.completed ? (
-                    <Knot kind={r.session.tool} size={40} mini />
+                    <Knot kind={r.session.tool} designId={earnedBySession.get(r.session.id)} size={40} mini />
                   ) : (
                     <View style={[styles.thumb, { backgroundColor: theme.surfaceAlt }]}>
                       <Icon name={r.session.tool === 'gonji' ? 'hand' : r.session.tool === 'breath' ? 'breath' : 'listen'} size={18} color={theme.textSecondary} />
@@ -148,7 +149,7 @@ export default function MeScreen() {
                       </AppText>
                     </View>
                     <AppText variant="caption" color="textSecondary">
-                      {r.session.completed ? (hasKnot(r.session.tool) ? '매듭 하나' : '끝까지 마침') : '중간에 멈춤 · 매듭 없음'}
+                      {r.session.completed ? (earnedBySession.has(r.session.id) ? '새 매듭 하나' : '끝까지 마침') : '중간에 멈춤 · 매듭 없음'}
                       {r.before ? ` · 전: ${MOOD_LABELS[r.before]}` : ''}
                       {r.after ? ` → 후: ${MOOD_LABELS[r.after]}` : ''}
                     </AppText>

@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { BigButton } from '@/components/BigButton';
 import { Card } from '@/components/Card';
-import { Knot } from '@/components/Knot';
+import { EarnedKnot } from '@/components/EarnedKnot';
 import { Screen } from '@/components/Screen';
 import { PRIVACY_MASKED_NOTICE } from '@/config/contentFilter';
 import { findMeditation } from '@/config/meditations';
@@ -53,12 +53,11 @@ export default function UnloadDoneScreen() {
   return (
     <Screen>
       <View style={styles.top}>
-        {knot ? <Knot kind="unload" size={120} style={styles.knot} /> : null}
         <AppText variant="display" accessibilityRole="header" center>
           내려놓았어요
         </AppText>
         <AppText color="textSecondary" center>
-          {knot ? '오늘의 매듭 하나가 모였어요.' : '적어 둔 것은 내일 다시 꺼내면 돼요.'}
+          {knot ? '오늘의 비우기를 마쳤어요.' : '적어 둔 것은 내일 다시 꺼내면 돼요.'}
         </AppText>
         {params.masked === '1' ? (
           <AppText variant="caption" color="textSecondary" center>
@@ -66,6 +65,8 @@ export default function UnloadDoneScreen() {
           </AppText>
         ) : null}
       </View>
+
+      {knot ? <EarnedKnot unloadEntryId={entryId} /> : null}
 
       {params.suggest === '1' ? (
         <Card alt>
@@ -105,6 +106,5 @@ export default function UnloadDoneScreen() {
 
 const styles = StyleSheet.create({
   top: { gap: Spacing.two, marginTop: Spacing.five, alignItems: 'center' },
-  knot: { marginBottom: Spacing.three },
   fill: { flex: 1 },
 });

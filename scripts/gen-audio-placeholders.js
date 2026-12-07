@@ -1,4 +1,4 @@
-// 명상 음성과 안내음 placeholder(WAV) 생성. 실제 음성으로 교체 전까지 쓴다.
+// 명상 음악과 호흡 안내음(WAV) 생성.
 // node scripts/gen-audio-placeholders.js
 const fs = require('fs');
 const path = require('path');
@@ -29,18 +29,9 @@ function wav({ seconds, sampleRate = 8000, render }) {
   return Buffer.concat([header, data]);
 }
 
-// 아주 낮은 볼륨의 부드러운 배경 톤 (명상 placeholder). 길이는 콘텐츠 분 수와 동일.
-const pad = (freq) => (t, total) => {
-  const env = Math.min(1, t / 3, (total - t) / 3);
-  return 0.06 * env * (Math.sin(2 * Math.PI * freq * t) + 0.5 * Math.sin(2 * Math.PI * freq * 1.5 * t)) * (0.7 + 0.3 * Math.sin(2 * Math.PI * 0.1 * t));
-};
-
 const out = path.join(__dirname, '..', 'assets', 'audio');
 fs.mkdirSync(out, { recursive: true });
 const files = [
-  ['body-scan.wav', 5 * 60, pad(174)],
-  ['sense-focus.wav', 3 * 60, pad(196)],
-  ['before-sleep.wav', 10 * 60, pad(146)],
   ['cue-tick.wav', 0.08, (t) => 0.4 * Math.sin(2 * Math.PI * 880 * t) * (1 - t / 0.08)],
   ['cue-chime.wav', 0.9, (t) => 0.35 * Math.sin(2 * Math.PI * 523 * t) * Math.exp(-3 * t)],
 ];
@@ -48,3 +39,4 @@ for (const [name, sec, fn] of files) {
   fs.writeFileSync(path.join(out, name), wav({ seconds: sec, render: fn }));
   console.log('wrote', name);
 }
+require('./gen-meditation-music').generateAll();

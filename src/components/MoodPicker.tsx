@@ -39,7 +39,7 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
             ]}>
             <View style={styles.dotBox}>
               <View
-                style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: selected ? theme.ink : theme.textSecondary, opacity: selected ? 1 : 0.5 }}
+                style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: selected ? theme.onPrimary : theme.textSecondary, opacity: selected ? 1 : 0.5 }}
               />
             </View>
             <AppText

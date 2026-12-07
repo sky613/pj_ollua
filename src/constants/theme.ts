@@ -1,55 +1,67 @@
 /**
- * 들판의 유리창: 시간대에 따라 바뀌는 들판 풍경 위에 젖빛 유리 카드를 얹는다.
- * 카멜 + 화이트 계열을 유지하고, 주 행동은 꿀빛 카멜(primary), 글자는 짙은 잉크.
- * - glass / glassStrong / glassLine: 풍경 위에 뜨는 반투명 카드와 그 테두리
+ * 포레스트 리트리트: 안개빛 그라데이션 위에 불투명한 세이지 카드를 얹는다.
+ * 주 행동은 짙은 숲색(primary), 글자는 깊은 숲색 잉크.
+ * - glass / glassStrong / glassLine: 세이지 카드와 밝은 면, 그 테두리
  * - ink / onInk: 진한 버튼·선택 상태(멈춤 버튼, 선택된 태그)
  * - knotDisc / knotLine: 숨쉬기·명상 매듭과 곤지곤지 원판이 그려지는 어두운 원판과 그 위 선
- * 디자인 시안: design-book/v2-glass-field.html
+ * 디자인 시안: design-book/index.html
  */
 const light = {
-  background: '#F4EFE8',
-  surface: '#FFFFFF',
-  surfaceAlt: '#F6F0E7',
-  glass: 'rgba(255,255,255,0.58)',
-  glassStrong: 'rgba(255,255,255,0.82)',
-  glassLine: 'rgba(255,255,255,0.75)',
-  border: 'rgba(46,36,28,0.1)',
-  text: '#2E241C',
-  textSecondary: '#6F5E4F',
-  primary: '#EBD3A6',
-  onPrimary: '#2E241C',
-  primaryStrong: '#7A5532',
-  accent: '#D9B47C',
-  ink: '#2E241C',
-  onInk: '#F4EFE8',
+  background: '#F1F4EB',
+  backgroundStart: '#F9FAF4',
+  backgroundEnd: '#E5EEE5',
+  backgroundGlow: '#D1DFC7',
+  backgroundHaze: '#E3E9D6',
+  surface: '#F9FBF5',
+  surfaceAlt: '#E0E8D7',
+  glass: '#E0E8D7',
+  glassStrong: '#F9FBF5',
+  glassLine: '#CCD6C4',
+  border: 'rgba(38,63,48,0.12)',
+  text: '#263F30',
+  textSecondary: '#5C705D',
+  primary: '#36583E',
+  onPrimary: '#F9FBF5',
+  primaryStrong: '#36583E',
+  accent: '#A2B58F',
+  ink: '#263F30',
+  onInk: '#F1F4EB',
   danger: '#A4473A',
-  knotDisc: '#2A2019',
-  knotLine: '#F3E6D2',
-  tabInactive: '#6F5E4F',
+  knotDisc: '#192C21',
+  knotDiscHighlight: '#36583E',
+  knotLine: '#E0E8D7',
+  knotGroove: 'rgba(54,88,62,0.55)',
+  tabInactive: '#5C705D',
 } as const;
 
 export type ThemeColors = { [K in keyof typeof light]: string };
 
 const dark: ThemeColors = {
-  background: '#1E1814',
-  surface: '#2A221C',
-  surfaceAlt: '#332A23',
-  glass: 'rgba(38,30,25,0.66)',
-  glassStrong: 'rgba(38,30,25,0.84)',
-  glassLine: 'rgba(255,255,255,0.12)',
-  border: 'rgba(255,255,255,0.12)',
-  text: '#F3EADF',
-  textSecondary: '#C9B8A6',
-  primary: '#E2C48F',
-  onPrimary: '#2E241C',
-  primaryStrong: '#E2C48F',
-  accent: '#C9A56E',
-  ink: '#F3EADF',
-  onInk: '#2E241C',
+  background: '#17251C',
+  backgroundStart: '#17251C',
+  backgroundEnd: '#21382A',
+  backgroundGlow: '#354C32',
+  backgroundHaze: '#2A3C2B',
+  surface: '#24382A',
+  surfaceAlt: '#2E4432',
+  glass: '#2E4432',
+  glassStrong: '#24382A',
+  glassLine: '#455B45',
+  border: 'rgba(224,232,215,0.14)',
+  text: '#F1F4EB',
+  textSecondary: '#BBCAB0',
+  primary: '#B5CCA4',
+  onPrimary: '#192C21',
+  primaryStrong: '#C9DABB',
+  accent: '#A2B58F',
+  ink: '#F1F4EB',
+  onInk: '#192C21',
   danger: '#E08A76',
-  knotDisc: '#16110D',
-  knotLine: '#F3E6D2',
-  tabInactive: '#B5A493',
+  knotDisc: '#101E16',
+  knotDiscHighlight: '#294634',
+  knotLine: '#E0E8D7',
+  knotGroove: 'rgba(54,88,62,0.55)',
+  tabInactive: '#A4B69B',
 };
 
 export const Colors: Record<'light' | 'dark', ThemeColors> = { light, dark };

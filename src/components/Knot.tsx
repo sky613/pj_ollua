@@ -2,10 +2,12 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { useTheme } from '@/hooks/use-theme';
-import { KNOT_STARS, KNOTS, type KnotKind } from '@/lib/knot';
+import { getKnotDesign, KNOT_STARS, KNOTS, type KnotKind } from '@/lib/knot';
 
 interface KnotProps {
-  kind: KnotKind;
+  kind?: KnotKind;
+  /** 수집 매듭의 고정 번호. 없으면 도구의 기본 무늬 */
+  designId?: number;
   size: number;
   /** 묶음(strand)마다 0~1. 없으면 다 그려진 상태 */
   progress?: number[];
@@ -19,31 +21,31 @@ interface KnotProps {
 }
 
 /** 어두운 원판 위에 크림색 선으로 한 올씩 그려지는 매듭 */
-export function Knot({ kind, size, progress, artScale = 0.9, ghost = false, mini = false, style }: KnotProps) {
+export function Knot({ kind = 'breath', designId, size, progress, artScale = 0.9, ghost = false, mini = false, style }: KnotProps) {
   const theme = useTheme();
-  const strands = KNOTS[kind];
+  const strands = designId === undefined ? KNOTS[kind] : getKnotDesign(designId);
   return (
     <View
-      style={[styles.disc, { width: size, height: size, borderRadius: size / 2, borderColor: mini ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.55)' }, !mini && styles.shadow, style]}
+      style={[{ width: size, height: size, borderRadius: size / 2 }, !mini && styles.shadow, style]}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden>
       <Svg width={size} height={size} viewBox="-118 -118 236 236">
         <Defs>
           <RadialGradient id="disc" cx="50%" cy="42%" r="60%">
-            <Stop offset="0" stopColor="#4A3A2D" />
+            <Stop offset="0" stopColor={theme.knotDiscHighlight} />
             <Stop offset="1" stopColor={theme.knotDisc} />
           </RadialGradient>
         </Defs>
         <Circle r={118} fill="url(#disc)" />
         <G opacity={mini ? 0.6 : 1}>
           {KNOT_STARS.map((s, i) => (
-            <Circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#F6EFE6" opacity={s.o} />
+            <Circle key={i} cx={s.x} cy={s.y} r={s.r} fill={theme.knotLine} opacity={s.o} />
           ))}
         </G>
         <G scale={artScale}>
           {ghost
             ? strands.flat().map((l, i) => (
-                <Path key={`g${i}`} d={l.d} fill="none" stroke="#F6EFE6" strokeWidth={6} opacity={0.07} />
+                <Path key={`g${i}`} d={l.d} fill="none" stroke={theme.knotLine} strokeWidth={6} opacity={0.07} />
               ))
             : null}
           {strands.map((strand, si) => {
@@ -68,7 +70,7 @@ export function Knot({ kind, size, progress, artScale = 0.9, ghost = false, mini
                     <Path
                       d={l.d}
                       fill="none"
-                      stroke="rgba(110,82,54,0.55)"
+                      stroke={theme.knotGroove}
                       strokeWidth={1.1}
                       strokeLinecap="round"
                       strokeDasharray={dash}
@@ -86,9 +88,8 @@ export function Knot({ kind, size, progress, artScale = 0.9, ghost = false, mini
 }
 
 const styles = StyleSheet.create({
-  disc: { borderWidth: 1 },
   shadow: {
-    shadowColor: '#1E1610',
+    shadowColor: '#192C21',
     shadowOpacity: 0.45,
     shadowRadius: 24,
     shadowOffset: { width: 0, height: 18 },

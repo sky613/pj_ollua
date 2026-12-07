@@ -16,7 +16,7 @@ interface ScreenProps extends PropsWithChildren {
   /** 아래로 스크롤하면 플로팅 버튼을 작게 줄인다 (탭 화면) */
   fabAware?: boolean;
   edges?: ('top' | 'bottom')[];
-  /** 뒤에 들판 풍경을 깐다 (기본). 끄면 단색 배경 */
+  /** 뒤에 안개빛 그라데이션을 깐다 (기본). 끄면 단색 배경 */
   landscape?: boolean;
 }
 

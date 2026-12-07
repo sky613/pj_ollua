@@ -1,10 +1,12 @@
 import * as SQLite from 'expo-sqlite';
 
 import type { MoodLevel } from '@/config/mood';
+import { drawKnotId, earnsKnot, KNOT_COLLECTION_SIZE } from '@/lib/knotCollection';
 
 import {
   DEFAULT_SETTINGS,
   type EventRow,
+  type KnotAwardRow,
   type MoodCheckRow,
   type Repo,
   type SavedMethodRow,
@@ -21,7 +23,7 @@ import { computeStats } from './stats';
 
 // 이름 변경 후에도 기존 기기의 기록을 이어 쓰도록 파일명은 유지한다.
 const DB_NAME = 'shimpyo.db';
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 /**
  * 암호화(SQLCipher)는 2단계에서 config plugin 으로 켠다.
@@ -29,6 +31,12 @@ const SCHEMA_VERSION = 2;
  */
 export class SqliteRepo implements Repo {
   private db: SQLite.SQLiteDatabase | null = null;
+  private completionQueue: Promise<void> = Promise.resolve();
+  private random: () => number;
+
+  constructor(random: () => number = Math.random) {
+    this.random = random;
+  }
 
   private get conn(): SQLite.SQLiteDatabase {
     if (!this.db) throw new Error('database not initialized');
@@ -100,8 +108,20 @@ export class SqliteRepo implements Repo {
           moved_to_worry_id INTEGER REFERENCES worries(id),
           knot_id INTEGER REFERENCES sessions(id)
         );
-        PRAGMA user_version = ${SCHEMA_VERSION};
+        PRAGMA user_version = 2;
       `);
+    }
+    if (version < 3) {
+      await db.withTransactionAsync(async () => {
+        await db.execAsync(`
+          CREATE TABLE IF NOT EXISTS knot_awards (
+            design_id INTEGER PRIMARY KEY CHECK (design_id BETWEEN 1 AND ${KNOT_COLLECTION_SIZE}),
+            session_id INTEGER NOT NULL UNIQUE REFERENCES sessions(id),
+            acquired_at TEXT NOT NULL
+          );
+          PRAGMA user_version = ${SCHEMA_VERSION};
+        `);
+      });
     }
     this.db = db;
   }
@@ -117,8 +137,33 @@ export class SqliteRepo implements Repo {
     return r.lastInsertRowId;
   }
 
-  async completeSession(id: number, completed: boolean) {
-    await this.conn.runAsync('UPDATE sessions SET completed = ? WHERE id = ?', completed ? 1 : 0, id);
+  completeSession(id: number, completed: boolean): Promise<void> {
+    // 같은 연결의 동시 완료도 순서대로 처리한다. 완료와 추첨은 함께 성공하거나 되돌아간다.
+    const task = this.completionQueue.then(async () => {
+      if (!completed) return;
+      await this.conn.withExclusiveTransactionAsync(async (tx) => {
+        const session = await tx.getFirstAsync<SessionRow>('SELECT * FROM sessions WHERE id = ?', id);
+        if (!session || session.completed) return;
+        if (earnsKnot(session.tool)) {
+          const owned = await tx.getAllAsync<{ design_id: number }>('SELECT design_id FROM knot_awards');
+          const designId = drawKnotId(owned.map((a) => a.design_id), this.random);
+          if (designId !== null) {
+            await tx.runAsync('INSERT INTO knot_awards (design_id, session_id, acquired_at) VALUES (?, ?, ?)', designId, id, new Date().toISOString());
+          }
+        }
+        await tx.runAsync('UPDATE sessions SET completed = 1 WHERE id = ?', id);
+      });
+    });
+    this.completionQueue = task.catch(() => {});
+    return task;
+  }
+
+  async listKnotAwards(): Promise<KnotAwardRow[]> {
+    return this.conn.getAllAsync<KnotAwardRow>('SELECT * FROM knot_awards ORDER BY acquired_at DESC, session_id DESC');
+  }
+
+  async getKnotAward(sessionId: number): Promise<KnotAwardRow | null> {
+    return this.conn.getFirstAsync<KnotAwardRow>('SELECT * FROM knot_awards WHERE session_id = ?', sessionId);
   }
 
   async lastSessionAt(tool: SessionRow['tool']) {

@@ -65,7 +65,7 @@ All route params are strings; `parseToolParams` / `toolParamsForRoute` convert t
 
 **Config (`src/config/`).** All tunable content lives here: breath patterns and gonji BPM (`tools.ts`), mood labels and recommendation/retry rules (`mood.ts`), the meditation list and audio sources (`meditations.ts`), and helpline numbers plus the medical disclaimer (`helplines.ts`). Edit these instead of hardcoding values in screens.
 
-**Audio assets.** `assets/audio/*.wav` are generated placeholders (`scripts/gen-audio-placeholders.js`). Replace them with files of the same name or update `config/meditations.ts`. Meditation playback uses expo-audio with background playback enabled in `app.json`.
+**Audio assets.** `assets/audio/` holds generated placeholders (`scripts/gen-audio-placeholders.js`): cue sounds are `.wav`, meditation music is AAC `.m4a` (encoding needs `ffmpeg` on PATH). Replace them with files of the same name or update `config/meditations.ts`. Meditation playback uses expo-audio with background playback enabled in `app.json`.
 
 ## Platform notes
 

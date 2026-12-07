@@ -30,7 +30,7 @@ import { ease, KNOTS, layeredProgress } from '@/lib/knot';
 import { finishSession, parseToolParams, startSession, toolParamsForRoute, type ToolRouteParams } from '@/lib/sessionFlow';
 
 /**
- * 숨쉬기 매듭: 세션 전체에 걸쳐 6겹을 차례로 그린다 (1분 4-6 이면 숨 한 번에 한 겹).
+ * 숨쉬기 매듭: 세션 전체에 걸쳐 6겹을 차례로 그린다.
  * 한 숨 안에서는 들숨 동안 그 숨 몫의 70%, 나머지 단계(멈춤·날숨)에 30% 를 그린다.
  * 무늬는 숨을 따라 커졌다(들숨) 작아진다(날숨).
  */
@@ -146,7 +146,7 @@ export default function BreathScreen() {
 
   return (
     <Screen scroll={false}>
-      <ToolTopBar title="숨쉬기" chip={pattern.label} onClose={onClose} />
+      <ToolTopBar chip={pattern.label} onClose={onClose} />
 
       {!running && state.status !== 'done' ? (
         <View style={styles.setup}>

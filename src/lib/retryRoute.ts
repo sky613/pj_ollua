@@ -6,7 +6,7 @@ import type { ParsedToolParams } from './sessionFlow';
 
 export type RetryRoute =
   | { kind: 'exhausted' }
-  | { kind: 'tool'; pathname: '/tool/breath' | '/tool/gonji' | '/tool/meditation/[id]'; params: Record<string, string> };
+  | { kind: 'tool'; pathname: '/tool/breath' | '/tool/meditation/[id]'; params: Record<string, string> };
 
 /**
  * "아직이요" 다음 경로.
@@ -25,5 +25,5 @@ export function retryRoute(current: ToolId, params: ParsedToolParams): RetryRout
   if (next === 'meditation') {
     return { kind: 'tool', pathname: '/tool/meditation/[id]', params: { ...out, id: QUICK_MEDITATION.id } };
   }
-  return { kind: 'tool', pathname: next === 'breath' ? '/tool/breath' : '/tool/gonji', params: out };
+  return { kind: 'tool', pathname: '/tool/breath', params: out };
 }

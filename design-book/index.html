@@ -6,67 +6,60 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Newsreader:opsz,wght@6..72,400&display=swap">
-<title>OLLUA 디자인 북 · 들판의 유리창</title>
+<title>OLLUA 디자인 북 · 포레스트 리트리트</title>
 <style>
   /* =========================================================
-     방향: 들판의 유리창 (Glass over Field)
-     카멜 들판 풍경 위에 젖빛 유리 카드. 숫자는 크고 가볍게.
-     카멜 + 화이트 유지, 선택·주 행동은 꿀빛 카멜.
+     방향: 포레스트 리트리트 (Forest Retreat)
+     세이지 바탕과 짙은 숲색, 잎처럼 둥근 카드.
+     정보는 불투명한 면에, 배경에는 안개빛 그라데이션을 둔다.
      ========================================================= */
   :root {
-    --ink:#2E241C; --ink-2:#6F5E4F; --ink-3:#9A8977;
-    --white:#FFFFFF;
+    --ink:#263F30; --ink-2:#5C705D; --ink-3:#819078;
+    --white:#F9FBF5;
     --glass:rgba(255,255,255,.58); --glass-strong:rgba(255,255,255,.82); --glass-line:rgba(255,255,255,.75);
-    --hair:rgba(46,36,28,.08);
-    --honey:#EBD3A6; --honey-deep:#D9B47C;
-    --camel:#C19A6B; --camel-deep:#8A6A47;
-    --haze:#F4EFE8; --danger:#A4473A;
+    --hair:rgba(38,63,48,.08);
+    --honey:#E0E8D7; --honey-deep:#A2B58F;
+    --camel:#A2B58F; --camel-deep:#36583E;
+    --haze:#F1F4EB; --danger:#A4473A;
     --r-xl:32px; --r-lg:24px; --r-md:18px; --r-sm:12px;
     /* 풍경 시간 변수: 스크립트가 시각에 맞춰 덮어쓴다. 기본값은 낮 */
-    --sky1:#E9E4DD; --sky2:#F6F1EA; --sky3:#FBF6EE;
-    --field1:#D8BC90; --field2:#C19A6B; --field3:#9C774C;
-    --m1:#CBBFB2; --m2:#B7A796; --glow:#E6CFA6;
-    --sun:#FFF8EC; --sa:.6; --sx:30%; --sy:12%;
-    --sil:#7C6A5A; --cloud:#FDFAF6; --win:0;
+    --sky1:#E1E7DF; --sky2:#EEF4EC; --sky3:#F2F9F0;
+    --field1:#A9CB9D; --field2:#A2B58F; --field3:#688E5A;
+    --m1:#BBC7B6; --m2:#A1B19C; --glow:#BCDBB1;
+    --sun:#F3FCEF; --sa:.6; --sx:30%; --sy:12%;
+    --sil:#667660; --cloud:#F8FCF7; --win:0;
   }
   .tod { position:fixed; right:20px; bottom:20px; z-index:20; width:300px; padding:16px 18px 18px; border-radius:28px;
     background:rgba(255,255,255,.72); backdrop-filter:blur(20px) saturate(1.3); -webkit-backdrop-filter:blur(20px) saturate(1.3);
-    border:1px solid rgba(255,255,255,.8); box-shadow:0 12px 32px rgba(46,36,28,.16); color:#2E241C; display:flex; flex-direction:column; gap:10px; }
+    border:1px solid rgba(255,255,255,.8); box-shadow:0 12px 32px rgba(38,63,48,.16); color:#263F30; display:flex; flex-direction:column; gap:10px; }
   .tod .head { display:flex; justify-content:space-between; align-items:flex-end; }
   .tod .clock { font-size:40px; font-weight:300; letter-spacing:-0.04em; line-height:1; font-variant-numeric:tabular-nums; }
-  .tod .name { font-size:13px; color:#6F5E4F; text-align:right; }
-  .tod .name b { display:block; font-size:15px; color:#2E241C; }
-  .tod input[type=range] { width:100%; accent-color:#8A6A47; margin:4px 0; }
-  .tod .marks { display:flex; justify-content:space-between; font-size:12px; color:#6F5E4F; margin-top:-6px; }
+  .tod .name { font-size:13px; color:#5C705D; text-align:right; }
+  .tod .name b { display:block; font-size:15px; color:#263F30; }
+  .tod input[type=range] { width:100%; accent-color:#36583E; margin:4px 0; }
+  .tod .marks { display:flex; justify-content:space-between; font-size:12px; color:#5C705D; margin-top:-6px; }
   .tod .btns { display:flex; gap:8px; }
-  .tod button { flex:1; min-height:40px; border-radius:999px; border:1px solid rgba(46,36,28,.12); background:#fff; font:inherit; font-size:14px; font-weight:600; color:#2E241C; cursor:pointer; }
-  .tod button[aria-pressed=true] { background:#EBD3A6; border-color:#EBD3A6; }
+  .tod button { flex:1; min-height:40px; border-radius:999px; border:1px solid rgba(38,63,48,.12); background:#fff; font:inherit; font-size:14px; font-weight:600; color:#263F30; cursor:pointer; }
+  .tod button[aria-pressed=true] { background:#E0E8D7; border-color:#E0E8D7; }
 
   * { box-sizing:border-box; }
 
   /* ---------- 눌렀을 때: 시안 안의 모든 누를 수 있는 것 ---------- */
-  :is(.btn,.iconbtn,.chip,.tag,.mood,.seg span,.switch,.row,.quick .solid,.navpill .it,.navpill .breath,.playbtn,.gstage,.knots .knot) { cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; }
+  :is(.btn,.iconbtn,.chip,.tag,.mood,.seg span,.switch,.row,.quick .solid,.navpill .it,.navpill .breath,.playbtn,.knots .knot) { cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; }
   :is(.iconbtn,.chip,.tag,.mood,.navpill .it,.navpill .breath,.playbtn,.quick .solid,.knots .knot) { transition:transform .18s cubic-bezier(.2,.8,.2,1), background-color .2s, color .2s; }
   :is(.iconbtn,.chip,.tag,.mood,.navpill .it,.navpill .breath,.playbtn,.quick .solid,.knots .knot):active { transform:scale(.93); }
   .btn:active { transform:scale(.97); }
   .row { transition:background-color .15s; border-radius:14px; }
-  .row:active { background:rgba(46,36,28,.06); }
+  .row:active { background:rgba(38,63,48,.06); }
   .seg span { transition:background-color .2s, color .2s, box-shadow .2s; }
   .switch, .switch::after { transition:background-color .2s, left .22s cubic-bezier(.2,.8,.2,1); }
   .btn.picked { box-shadow:0 0 0 2px var(--ink) inset; }
   /* 화면 이동: 탭·버튼을 누르면 해당 화면으로 스크롤하고 잠깐 빛남 */
-  @keyframes flash { 0% { box-shadow:0 0 0 0 rgba(217,180,124,.0), 0 30px 60px -30px rgba(46,36,28,.35); }
-    25% { box-shadow:0 0 0 10px rgba(217,180,124,.85), 0 30px 60px -30px rgba(46,36,28,.35); }
-    100% { box-shadow:0 0 0 0 rgba(217,180,124,0), 0 30px 60px -30px rgba(46,36,28,.35); } }
+  @keyframes flash { 0% { box-shadow:0 0 0 0 rgba(162,181,143,.0), 0 30px 60px -30px rgba(38,63,48,.35); }
+    25% { box-shadow:0 0 0 10px rgba(162,181,143,.85), 0 30px 60px -30px rgba(38,63,48,.35); }
+    100% { box-shadow:0 0 0 0 rgba(162,181,143,0), 0 30px 60px -30px rgba(38,63,48,.35); } }
   .phone.flash { animation:flash 1.1s ease-out; }
-  /* 곤지곤지: 누르고 있으면 쥐기(빛이 모임), 떼면 펴기(빛이 점선까지 퍼짐) */
-  .gstage i { transition:width .2s cubic-bezier(.3,0,.2,1), height .2s cubic-bezier(.3,0,.2,1), opacity .2s, border-color .3s; }
-  .gstage.release i { transition-duration:.7s; transition-timing-function:cubic-bezier(.2,.8,.2,1); }
-  .gstage.release .core { width:178px; height:178px; box-shadow:none; opacity:.9;
-    background:radial-gradient(circle, rgba(255,247,230,.95) 0, rgba(235,211,166,.55) 40%, rgba(235,211,166,0) 70%); }
-  .gstage.release .halo { width:196px; height:196px; opacity:.5; }
-  .gstage.release .open { border-color:rgba(243,230,210,.6); }
-  @media (prefers-reduced-motion: reduce) { .gstage i, .gstage.release i { transition-duration:.01s; } .phone.flash { animation:none; outline:3px solid #D9B47C; } }
+  @media (prefers-reduced-motion: reduce) { .phone.flash { animation:none; outline:3px solid #A2B58F; } }
 
   /* 글꼴(다 · 책 같은 명조): 제목·숫자는 Newsreader(라틴·숫자) + 고운바탕(한글), 본문은 Pretendard */
   :root { --f-body:system-ui,-apple-system,"SF Pro Display","Apple SD Gothic Neo","Malgun Gothic",sans-serif; --f-disp:var(--f-body); }
@@ -75,10 +68,10 @@
   /* 고운바탕: 제목·숫자 400, 명조는 자간을 덜 줄인다 */
   [data-font="batang"] :is(.hero-card h1, .chapter > h2, .t-display, .t-title, .num, .tod .clock) { font-weight:400 !important; letter-spacing:-0.015em; }
   body { margin:0; font-family:var(--f-body);
-    background:#FFFFFF; color:#2E241C; line-height:1.5; -webkit-font-smoothing:antialiased; }
-  ::selection { background:#EBD3A6; color:#2E241C; }
-  code { font-family:ui-monospace,Consolas,monospace; font-size:12.5px; background:#F6F0E7; padding:1px 6px; border-radius:6px; color:#8A6A47; }
-  :focus-visible { outline:2px solid #8A6A47; outline-offset:2px; }
+    background:#F9FBF5; color:#263F30; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  ::selection { background:#E0E8D7; color:#263F30; }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:12.5px; background:#E0E8D7; padding:1px 6px; border-radius:6px; color:#36583E; }
+  :focus-visible { outline:2px solid #36583E; outline-offset:2px; }
 
   /* ---------- book chrome ---------- */
   .book { max-width:1240px; margin:0 auto; padding:0 32px 96px; }
@@ -88,24 +81,24 @@
     background:rgba(255,255,255,.55); backdrop-filter:blur(22px) saturate(1.3); -webkit-backdrop-filter:blur(22px) saturate(1.3);
     border:1px solid rgba(255,255,255,.75); }
   .hero-card h1 { font-size:56px; line-height:1.05; font-weight:500; letter-spacing:-0.035em; margin:0 0 14px; }
-  .hero-card p { margin:0; color:#5E4E40; max-width:52ch; }
+  .hero-card p { margin:0; color:#4A5945; max-width:52ch; }
   .hero-meta { position:absolute; top:28px; right:40px; display:flex; gap:8px; }
 
   nav.toc { position:sticky; top:12px; z-index:5; display:flex; gap:4px; flex-wrap:wrap; width:max-content; max-width:100%;
     margin:28px auto 8px; padding:6px; border-radius:999px; background:rgba(255,255,255,.8); backdrop-filter:blur(16px);
-    border:1px solid #EFE7DC; }
-  nav.toc a { font-size:14px; padding:8px 14px; border-radius:999px; text-decoration:none; color:#2E241C; }
-  nav.toc a:hover { background:#F6F0E7; }
+    border:1px solid #CCD6C4; }
+  nav.toc a { font-size:14px; padding:8px 14px; border-radius:999px; text-decoration:none; color:#263F30; }
+  nav.toc a:hover { background:#E0E8D7; }
 
   section.chapter { padding:64px 0 16px; scroll-margin-top:72px; }
   .chapter > h2 { font-size:34px; font-weight:500; letter-spacing:-0.025em; margin:0 0 8px; }
-  .chapter > .lede { margin:0 0 32px; color:#6F5E4F; max-width:68ch; }
-  h3 { font-size:15px; font-weight:600; margin:40px 0 14px; color:#2E241C; }
-  h3 small { font-weight:400; color:#8A7966; margin-left:6px; }
+  .chapter > .lede { margin:0 0 32px; color:#5C705D; max-width:68ch; }
+  h3 { font-size:15px; font-weight:600; margin:40px 0 14px; color:#263F30; }
+  h3 small { font-weight:400; color:#72846C; margin-left:6px; }
 
   .note { margin-top:28px; display:flex; flex-direction:column; gap:6px; max-width:720px; }
-  .note label { font-size:13px; color:#6F5E4F; }
-  .note textarea { font:inherit; font-size:15px; min-height:64px; padding:12px 14px; border-radius:16px; border:1px solid #EFE7DC; background:#fff; color:#2E241C; resize:vertical; }
+  .note label { font-size:13px; color:#5C705D; }
+  .note textarea { font:inherit; font-size:15px; min-height:64px; padding:12px 14px; border-radius:16px; border:1px solid #CCD6C4; background:#fff; color:#263F30; resize:vertical; }
 
   /* ---------- pieces shared by book + app ---------- */
   .glass { background:var(--glass); backdrop-filter:blur(22px) saturate(1.3); -webkit-backdrop-filter:blur(22px) saturate(1.3);
@@ -113,7 +106,7 @@
   .solid { background:var(--white); border-radius:var(--r-lg); color:var(--ink); }
   .chip { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px 0 6px; border-radius:999px; font-size:14px; font-weight:500;
     background:var(--glass-strong); border:1px solid var(--glass-line); color:var(--ink); backdrop-filter:blur(16px); white-space:nowrap; }
-  .chip .ic { width:28px; height:28px; border-radius:50%; background:var(--honey); display:flex; align-items:center; justify-content:center; color:#2E241C; }
+  .chip .ic { width:28px; height:28px; border-radius:50%; background:var(--honey); display:flex; align-items:center; justify-content:center; color:#263F30; }
   .chip .ic svg { width:15px; height:15px; }
   .iconbtn { width:44px; height:44px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; flex:none;
     background:var(--glass-strong); border:1px solid var(--glass-line); color:var(--ink); backdrop-filter:blur(16px); }
@@ -130,7 +123,7 @@
   .btn { display:flex; align-items:center; justify-content:center; gap:8px; min-height:56px; padding:0 24px; border-radius:999px; width:100%;
     font:inherit; font-size:17px; font-weight:600; border:1px solid transparent; cursor:pointer; transition:transform .15s cubic-bezier(.2,.8,.2,1), filter .15s; }
   .btn:active { transform:scale(.98); }
-  .btn.primary { background:var(--honey); color:#2E241C; }
+  .btn.primary { background:var(--honey); color:#263F30; }
   .btn.primary:hover { filter:brightness(.97); }
   .btn.glassy { background:var(--glass-strong); border-color:var(--glass-line); color:var(--ink); backdrop-filter:blur(16px); }
   .btn.ink { background:var(--ink); color:var(--haze); }
@@ -141,12 +134,12 @@
   .mood { flex:1; min-height:84px; border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
     font-size:12px; line-height:1.3; text-align:center; color:var(--ink-2); padding:6px 2px; }
   .mood i { display:block; border-radius:50%; background:var(--ink-3); opacity:.5; }
-  .mood.on { background:var(--honey); color:#2E241C; font-weight:600; }
-  .mood.on i { background:#2E241C; opacity:1; }
+  .mood.on { background:var(--honey); color:#263F30; font-weight:600; }
+  .mood.on i { background:#263F30; opacity:1; }
 
   .seg { display:flex; padding:4px; gap:4px; border-radius:999px; background:var(--glass-strong); border:1px solid var(--glass-line); backdrop-filter:blur(16px); }
   .seg span { flex:1; height:44px; display:flex; align-items:center; justify-content:center; border-radius:999px; font-size:15px; font-weight:500; color:var(--ink-2); }
-  .seg span.on { background:var(--white); color:var(--ink); box-shadow:0 2px 10px rgba(46,36,28,.08); }
+  .seg span.on { background:var(--white); color:var(--ink); box-shadow:0 2px 10px rgba(38,63,48,.08); }
 
   .rowlist { border-radius:var(--r-lg); background:var(--white); overflow:hidden; }
   .row { display:flex; align-items:center; gap:14px; min-height:64px; padding:12px 16px; }
@@ -173,19 +166,19 @@
   .route .dash { flex:1; min-width:10px; height:1px; background:var(--ink-3); opacity:.5; }
 
   .navpill { display:inline-flex; align-items:center; gap:4px; padding:6px; border-radius:999px; background:var(--glass-strong); border:1px solid var(--glass-line);
-    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 10px 30px rgba(46,36,28,.14); }
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 10px 30px rgba(38,63,48,.14); }
   .navpill .it { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--ink-2); }
   .navpill .it svg { width:22px; height:22px; }
-  .navpill .it.on { width:auto; padding:0 18px 0 14px; gap:8px; border-radius:999px; background:var(--honey); color:#2E241C; font-weight:600; font-size:15px; }
+  .navpill .it.on { width:auto; padding:0 18px 0 14px; gap:8px; border-radius:999px; background:var(--honey); color:#263F30; font-weight:600; font-size:15px; }
   .navpill .breath { padding:0 16px 0 12px; gap:8px; border-radius:999px; background:var(--ink); color:var(--haze); font-weight:600; font-size:15px; display:flex; align-items:center; height:48px; white-space:nowrap; }
   .navpill .breath svg { width:18px; height:18px; }
 
   .cup { position:relative; border-radius:50%; display:flex; align-items:center; justify-content:center; }
   .cup .rim { position:absolute; inset:0; border-radius:50%; background:rgba(255,255,255,.35); border:1px solid rgba(255,255,255,.8);
     backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
-  .cup .coffee { position:absolute; inset:18px; border-radius:50%; background:radial-gradient(circle at 50% 45%, #D7BC96 0%, #C19A6B 70%, #A98457 100%); }
-  .cup .foam { position:relative; border-radius:50%; background:#FFFBF5; box-shadow:inset 0 -6px 16px rgba(46,36,28,.08);
-    display:flex; align-items:center; justify-content:center; color:#2E241C; font-size:20px; font-weight:500; letter-spacing:-0.01em; }
+  .cup .coffee { position:absolute; inset:18px; border-radius:50%; background:radial-gradient(circle at 50% 45%, #ACCCA1 0%, #A2B58F 70%, #739B65 100%); }
+  .cup .foam { position:relative; border-radius:50%; background:#F8FDF7; box-shadow:inset 0 -6px 16px rgba(38,63,48,.08);
+    display:flex; align-items:center; justify-content:center; color:#263F30; font-size:20px; font-weight:500; letter-spacing:-0.01em; }
   .cup.breathing .foam { animation:breath 10s cubic-bezier(.45,0,.55,1) infinite; }
   @keyframes breath { 0% { transform:scale(.62);} 40% { transform:scale(1);} 100% { transform:scale(.62);} }
   @media (prefers-reduced-motion: reduce) { .cup.breathing .foam { animation:none; } }
@@ -198,59 +191,52 @@
   .demo { padding:24px; display:flex; flex-direction:column; gap:12px; }
 
   .swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:14px; }
-  .sw { border-radius:24px; overflow:hidden; border:1px solid #EFE7DC; background:#fff; }
+  .sw { border-radius:24px; overflow:hidden; border:1px solid #CCD6C4; background:#fff; }
   .sw .chipc { height:96px; position:relative; }
-  .sw .info { padding:12px 16px 16px; font-size:13px; color:#6F5E4F; }
-  .sw .info b { display:block; color:#2E241C; font-size:15px; font-weight:600; }
-  .sw .info .hex { font-family:ui-monospace,Consolas,monospace; font-size:12px; color:#2E241C; }
+  .sw .info { padding:12px 16px 16px; font-size:13px; color:#5C705D; }
+  .sw .info b { display:block; color:#263F30; font-size:15px; font-weight:600; }
+  .sw .info .hex { font-family:ui-monospace,Consolas,monospace; font-size:12px; color:#263F30; }
 
-  .type-row { display:grid; grid-template-columns:200px 1fr; gap:24px; align-items:baseline; padding:20px 0; border-top:1px solid #F0E9E0; }
-  .type-row .spec { font-size:13px; color:#6F5E4F; }
-  .type-row .spec b { display:block; color:#2E241C; font-size:14px; font-weight:600; }
+  .type-row { display:grid; grid-template-columns:200px 1fr; gap:24px; align-items:baseline; padding:20px 0; border-top:1px solid #E6EDE3; }
+  .type-row .spec { font-size:13px; color:#5C705D; }
+  .type-row .spec b { display:block; color:#263F30; font-size:14px; font-weight:600; }
 
   .radii { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; }
-  .radii .r { width:132px; height:96px; background:#F6F0E7; display:flex; align-items:flex-end; padding:12px 14px; font-size:12px; color:#6F5E4F; }
+  .radii .r { width:132px; height:96px; background:#E0E8D7; display:flex; align-items:flex-end; padding:12px 14px; font-size:12px; color:#5C705D; }
 
   .tagrow { display:flex; gap:6px; overflow:hidden; }
   .tag { flex:none; height:36px; padding:0 14px; border-radius:999px; display:flex; align-items:center; font-size:13px; font-weight:500;
     background:var(--glass-strong); border:1px solid var(--glass-line); color:var(--ink); backdrop-filter:blur(16px); }
   .tag.on { background:var(--ink); border-color:var(--ink); color:var(--haze); }
-  .quick { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .quick { display:grid; grid-template-columns:1fr; gap:10px; }
   .quick .solid { padding:14px; display:flex; flex-direction:column; gap:10px; }
   .min { font-size:13px; font-weight:600; color:var(--ink-2); white-space:nowrap; }
   .playbtn { width:64px; height:64px; border-radius:50%; background:var(--ink); color:var(--haze); display:flex; align-items:center; justify-content:center; flex:none; }
   .playbtn svg { width:24px; height:24px; }
   .knot { position:relative; border-radius:50%; flex:none;
-    background:radial-gradient(circle at 50% 42%, #3A2D23 0%, #241B15 70%, #1C1511 100%);
+    background:radial-gradient(circle at 50% 42%, #263F30 0%, #203426 70%, #192C21 100%);
     border:1px solid rgba(255,255,255,.55); box-shadow:inset 0 0 0 6px rgba(255,255,255,.08); }
   .knot svg { position:absolute; inset:0; width:100%; height:100%; }
-  .knot .ghost path, .knot .ghost circle { fill:none; stroke:#F6EFE6; stroke-width:6; opacity:.07; }
+  .knot .ghost path, .knot .ghost circle { fill:none; stroke:#F1F4EB; stroke-width:6; opacity:.07; }
   .knot .line path, .knot .line circle { fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 1; stroke-dashoffset:1; }
-  .knot .line .b { stroke:#F3E6D2; stroke-width:6.5; }
-  .knot .line .g { stroke:rgba(110,82,54,.55); stroke-width:1.1; }
-  .knot .stars circle { fill:#F6EFE6; }
+  .knot .line .b { stroke:#E0E8D7; stroke-width:6.5; }
+  .knot .line .g { stroke:rgba(54,88,62,.55); stroke-width:1.1; }
+  .knot .stars circle { fill:#F1F4EB; }
   .knot.mini { box-shadow:none; border-color:rgba(255,255,255,.7); }
   .knots { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
   .knots .knot { width:100%; aspect-ratio:1; }
-  .knots .empty { width:100%; aspect-ratio:1; border-radius:50%; border:1.5px dashed rgba(46,36,28,.25); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ink-2); }
+  .knots .empty { width:100%; aspect-ratio:1; border-radius:50%; border:1.5px dashed rgba(38,63,48,.25); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ink-2); }
   .mstats { display:grid; grid-template-columns:repeat(3,1fr); }
   .mstats > div { padding:2px 10px; }
   .mstats > div + div { border-left:1px solid var(--hair); }
   .row .knot { width:40px; height:40px; flex:none; }
   .phones { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
 
-  /* 곤지곤지 원판 */
-  .gstage { position:relative; width:248px; height:248px; border-radius:50%; flex:none;
-    background:radial-gradient(circle at 50% 42%, #4A3A2D, #2A2019 72%); border:1px solid rgba(255,255,255,.5); box-shadow:0 24px 50px -24px rgba(30,22,16,.6); }
-  .gstage i { position:absolute; left:50%; top:50%; border-radius:50%; transform:translate(-50%,-50%); }
-  .gstage .open { width:196px; height:196px; border:1.5px dashed rgba(243,230,210,.28); }
-  .gstage .halo { width:120px; height:120px; background:radial-gradient(circle, rgba(235,211,166,.45), rgba(235,211,166,0) 70%); }
-  .gstage .core { width:66px; height:66px; background:radial-gradient(circle at 45% 40%, #FFF7E6, #EBD3A6 60%, #D9B47C); box-shadow:0 0 0 1.5px #F3E6D2, 0 0 0 10px rgba(243,230,210,.08); }
   .phone-wrap { display:flex; flex-direction:column; gap:12px; width:279px; }
-  .phone-wrap .cap { font-size:13px; color:#6F5E4F; padding-left:8px; }
-  .phone-wrap .cap b { display:block; color:#2E241C; font-size:15px; font-weight:600; }
-  .phone { zoom:.82; width:340px; height:736px; border-radius:52px; padding:9px; background:#E9E2D8; box-shadow:0 30px 60px -30px rgba(46,36,28,.35); flex:none; }
-  .phone.dk { background:#2A211B; }
+  .phone-wrap .cap { font-size:13px; color:#5C705D; padding-left:8px; }
+  .phone-wrap .cap b { display:block; color:#263F30; font-size:15px; font-weight:600; }
+  .phone { zoom:.82; width:340px; height:736px; border-radius:52px; padding:9px; background:#DEE6DB; box-shadow:0 30px 60px -30px rgba(38,63,48,.35); flex:none; }
+  .phone.dk { background:#20271E; }
   .screen { position:relative; width:100%; height:100%; border-radius:44px; overflow:hidden; color:var(--ink); }
   .screen > .ui { position:absolute; inset:0; display:flex; flex-direction:column; }
   .status { height:48px; flex:none; display:flex; justify-content:center; align-items:center; }
@@ -262,7 +248,7 @@
   .screen .navpill { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); }
 
   .rules { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-  .rules .col { border-radius:28px; padding:24px 28px; background:#FAF7F3; }
+  .rules .col { border-radius:28px; padding:24px 28px; background:#F5F9F4; }
   .rules ul { margin:0; padding-left:20px; }
   .rules li { margin:8px 0; }
   .rules h3 { margin-top:0; }
@@ -276,11 +262,63 @@
     .hero-card h1 { font-size:40px; }
     .hero-meta { left:16px; right:auto; }
   }
+  /* 포레스트 리트리트: 기존 예시의 구조와 동작을 유지하는 테마 레이어 */
+  :root {
+    --mist:#F1F4EB; --sage:#E0E8D7; --leaf:#A2B58F; --forest:#36583E;
+    --morning-haze:radial-gradient(ellipse at 90% 10%,#D1DFC7 0,transparent 55%),radial-gradient(ellipse at 0% 75%,#E3E9D6 0,transparent 60%),linear-gradient(160deg,#F9FAF4,#E5EEE5);
+    --glass:var(--sage); --glass-strong:#F9FBF5; --glass-line:#CCD6C4;
+    --hair:rgba(38,63,48,.12); --r-xl:22px; --r-lg:22px; --r-md:18px;
+  }
+  body { background:var(--mist); }
+  .forest-eyebrow { font-size:12px; letter-spacing:.16em; color:var(--ink-2); margin-bottom:20px; }
+  .hero { height:560px; }
+  .hero { background:var(--morning-haze); }
+  .field { display:none; }
+  .hero-card { background:var(--mist); border:1px solid var(--glass-line); border-radius:44px 12px 44px 12px; max-width:680px; }
+  .hero-card p { color:var(--ink-2); }
+  .hero-card, .glass, .chip, .iconbtn, .moods, .seg, .tag, .navpill, .btn.glassy, .tod, nav.toc, .cup .rim {
+    backdrop-filter:none; -webkit-backdrop-filter:none;
+  }
+  .glass { background:var(--sage); }
+  .solid, .rowlist { background:#F9FBF5; }
+  .stage, .screen { background:var(--morning-haze); }
+  .phone { height:800px; background:#D7DFD0; box-shadow:0 24px 50px -30px rgba(38,63,48,.25); }
+  .phone.dk { background:#263F30; }
+  .btn.primary { background:var(--forest); color:#F9FBF5; }
+  .btn.primary .sub { opacity:1; }
+  .btn.ink, .navpill .breath, .playbtn { background:var(--ink); color:var(--mist); }
+  .switch.on { background:var(--forest); }
+  .mood.on, .navpill .it.on { background:var(--sage); color:var(--ink); }
+  .mood.on { box-shadow:inset 0 0 0 1.5px var(--forest); }
+  [data-reco] > .glass { border-radius:10px 34px 10px 34px; overflow:hidden; }
+  [data-reco] .solid { border-radius:8px 26px 8px 26px; }
+  .cup, .cup .rim, .cup .coffee, .cup .foam { border-radius:48% 52% 65% 35% / 42% 48% 52% 58%; }
+  .cup .rim { background:#E0E8D7; border:1px solid #CCD6C4; }
+  .cup .coffee { background:#D5DFC7; }
+  .cup .foam { background:var(--mist); color:var(--ink); box-shadow:none; }
+  .knot { background:radial-gradient(circle at 50% 42%,#36583E,#192C21 85%); }
+  .navpill { box-shadow:0 6px 18px rgba(38,63,48,.1); }
+  nav.toc { background:#F9FBF5; border-color:var(--glass-line); border-radius:22px; }
+  nav.toc a:hover { background:var(--sage); }
+  .rules .col { background:var(--sage); }
+  .tod { background:#F9FBF5; border-color:var(--glass-line); color:var(--ink); }
+  .tod .name, .tod .marks { color:var(--ink-2); }
+  .tod button[aria-pressed=true] { background:var(--forest); border-color:var(--forest); color:#F9FBF5; }
+  .note textarea { border-color:var(--glass-line); background:#F9FBF5; }
+  @media(max-width:860px) {
+    .hero { height:auto; min-height:580px; padding-top:100px; }
+    .hero-card { margin-bottom:24px; }
+    .hero-meta { flex-wrap:wrap; right:16px; }
+    .hero-card h1 { font-size:36px; line-height:1.2; }
+    .tod { position:relative; width:min(100% - 32px,420px); margin:0 auto 24px; right:auto; bottom:auto; }
+    nav.toc { width:100%; justify-content:center; }
+    .stage { padding:20px 12px; }
+  }
 </style>
 </head>
 <body>
 
-<!-- 들판 풍경(SVG 시안): 하늘은 따뜻한 흰 안개, 먼 산은 회갈색, 들판은 카멜 -->
+<!-- 숲 풍경: 안개와 녹색 능선, 침엽수 실루엣 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".55" style="stop-color:var(--sky2)"/><stop offset="1" style="stop-color:var(--sky3)"/></linearGradient>
@@ -296,7 +334,6 @@
     <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-12 3 10 2-3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5V5a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 6 16.8L4.6 13.6a1.4 1.4 0 0 1 2.4-1.4L8 13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="4.5" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="16.5" y="13" width="4.5" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-calm" viewBox="0 0 24 24"><path d="M4 9c3-3 5 3 8 0s5 3 8 0M4 15c3-3 5 3 8 0s5 3 8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
@@ -317,60 +354,63 @@
     <svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#landWide"/></svg>
     <div class="hero-meta">
       <span class="chip"><span class="ic"><svg><use href="#i-cup"/></svg></span>OLLUA 디자인 북</span>
-      <span class="chip" style="padding-left:16px">앱 적용 · 2026-12-06</span>
+      <span class="chip" style="padding-left:16px">디자인북 적용 · 2026-12-07</span>
     </div>
     <div class="hero-card">
-      <h1>들판의 유리창</h1>
-      <p>카멜 들판 풍경 위에 젖빛 유리 카드를 얹고, 숫자는 크고 가볍게 씁니다. 카멜 + 화이트는 그대로 두고 선택과 주 행동은 꿀빛 카멜이 맡아요. 보내 주신 레퍼런스의 공기감을 OLLUA에 옮긴 시안입니다. 풍경은 지금 시각에 맞춰 새벽 · 낮 · 노을 · 밤으로 바뀌어요(오른쪽 아래에서 미리보기). 디자인 북은 라이트 기준이며, 앱에는 다크 모드도 있어요.</p>
+      <div class="forest-eyebrow">THEME 02 / FOREST RETREAT</div>
+      <h1>포레스트 리트리트</h1>
+      <p>마음에도 쉴 곳이 필요해요. 안개빛 그라데이션 위에 세이지 카드와 짙은 숲색, 부드러운 명조를 놓았습니다. 구체적인 풍경 없이 은은한 빛으로 여백을 만들고, 홈부터 숨쉬기까지 같은 편안함으로 이어집니다. 앱 적용 전 디자인북 시안입니다.</p>
     </div>
   </header>
 
   <nav class="toc" aria-label="목차">
+    <a href="backgrounds.html" style="background:#E0E8D7">배경 5개 비교 ↗</a>
+    <a href="themes.html" style="background:#263F30;color:#fff">새 테마 5개 비교 ↗</a>
     <a href="#idea">콘셉트</a><a href="#color">색</a><a href="#type">글자</a><a href="#shape">모양</a>
     <a href="#comp">컴포넌트</a><a href="#screens">화면</a><a href="#rules">규칙</a><a href="#export">메모 모으기</a>
   </nav>
 
   <section class="chapter" id="idea">
     <h2>콘셉트</h2>
-    <p class="lede">이전 시안(컵 슬리브)은 평면 카드와 진한 갈색 띠로 무겁게 보였습니다. 이번에는 바탕에 넓은 풍경을 깔고 그 위에 정보를 유리처럼 띄워, 화면을 여는 순간 숨이 트이는 느낌을 먼저 줍니다. 옆 사람이 봐도 여행·날씨 앱 정도로 읽힙니다.</p>
+    <p class="lede">안개처럼 번지는 빛을 담은 화면. 나무와 산 대신 옅은 잎빛과 밝은 안개색을 부드럽게 섞습니다. 정보는 불투명한 세이지 면에 놓고, 추천 카드와 원형 매듭으로 지금 필요한 행동에 시선을 모읍니다.</p>
     <div class="stage">
       <svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#landWide"/></svg>
       <div class="inner two">
         <div class="glass demo">
           <span class="label">이전과 달라지는 점</span>
-          <div class="t-body">진한 카멜 띠 → <b>투명한 유리 카드</b></div>
-          <div class="t-body">굵은 제목 → <b>크고 가벼운 숫자·제목</b></div>
-          <div class="t-body">흰 바탕 → <b>카멜 들판 풍경</b></div>
-          <div class="t-body">아래 탭 바 → <b>떠 있는 알약 내비게이션</b></div>
+          <div class="t-body">유리와 흐림 → <b>불투명한 세이지 카드</b></div>
+          <div class="t-body">카멜 강조 → <b>짙은 숲색 주 버튼</b></div>
+          <div class="t-body">숲의 능선 → <b>안개빛 그라데이션</b></div>
+          <div class="t-body">호흡과 명상 → <b>같은 원형 매듭으로 통일</b></div>
         </div>
         <div class="glass demo">
           <span class="label">지키는 것</span>
-          <div class="t-body">카멜 + 화이트, 갈색 한 계열</div>
-          <div class="t-body">위에서 본 컵 표식과 숨쉬기 컵</div>
+          <div class="t-body">세이지 · 잎색 · 짙은 숲색의 세 층</div>
+          <div class="t-body">작은 원 표식과 호흡에 맞춰 움직이는 형태</div>
           <div class="t-body">이모지 없이 점 크기로 기분 표시</div>
-          <div class="t-body">시스템 글꼴, 터치 44pt 이상</div>
+          <div class="t-body">명조 제목과 읽기 쉬운 본문, 터치 44pt 이상</div>
         </div>
       </div>
     </div>
-    <div class="note"><label for="n1">메모: 콘셉트</label><textarea id="n1" data-note="콘셉트" placeholder="예: 풍경은 좋은데 너무 여행 앱 같아요"></textarea></div>
+    <div class="note"><label for="n1">메모: 콘셉트</label><textarea id="n1" data-note="콘셉트" placeholder="예: 안개빛을 조금 더 은은하게 하고 싶어요"></textarea></div>
   </section>
 
   <section class="chapter" id="color">
     <h2>색</h2>
-    <p class="lede">바탕은 풍경이 맡고, 화면 위 색은 흰 유리 · 잉크 · 꿀빛 카멜 셋으로 줄였습니다. 레퍼런스의 연노랑 강조 자리를 꿀빛 카멜(Honey)이 대신합니다.</p>
+    <p class="lede">바탕은 Mist(#F1F4EB), 카드는 Sage(#E0E8D7), 주 행동은 Forest(#36583E)입니다. 본문은 깊은 숲색 Ink(#263F30)으로 읽기 쉽게 하고, 주 버튼에는 밝은 글자를 사용합니다.</p>
     <h3>라이트</h3>
     <div class="swatches">
-      <div class="sw"><div class="chipc" style="background:linear-gradient(#E9E4DD,#FBF6EE)"></div><div class="info"><b>Haze</b><span class="hex">#F4EFE8</span><br>하늘 · 바탕</div></div>
-      <div class="sw"><div class="chipc" style="background:linear-gradient(#D8BC90,#9C774C)"></div><div class="info"><b>Field</b><span class="hex">#C19A6B</span><br>들판 · 컵 커피</div></div>
-      <div class="sw"><div class="chipc" style="background:#C19A6B"><div style="position:absolute;inset:18px;border-radius:16px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.75)"></div></div><div class="info"><b>Glass</b><span class="hex">#FFF · 58%</span><br>카드 · blur 22</div></div>
-      <div class="sw"><div class="chipc" style="background:#FFFFFF;border-bottom:1px solid #EFE7DC"></div><div class="info"><b>White</b><span class="hex">#FFFFFF</span><br>유리 안 단단한 칸</div></div>
-      <div class="sw"><div class="chipc" style="background:#EBD3A6"></div><div class="info"><b>Honey</b><span class="hex">#EBD3A6</span><br>선택 · 주 버튼</div></div>
-      <div class="sw"><div class="chipc" style="background:#8A6A47"></div><div class="info"><b>Camel Deep</b><span class="hex">#8A6A47</span><br>링크 · 포커스</div></div>
-      <div class="sw"><div class="chipc" style="background:#2E241C"></div><div class="info"><b>Ink</b><span class="hex">#2E241C</span><br>글자 · 진행 · 지금</div></div>
-      <div class="sw"><div class="chipc" style="background:#6F5E4F"></div><div class="info"><b>Ink 2</b><span class="hex">#6F5E4F</span><br>보조 글자</div></div>
+      <div class="sw"><div class="chipc" style="background:#F1F4EB"></div><div class="info"><b>Mist</b><span class="hex">#F1F4EB</span><br>페이지 · 화면 바탕</div></div>
+      <div class="sw"><div class="chipc" style="background:#A2B58F"></div><div class="info"><b>Leaf</b><span class="hex">#A2B58F</span><br>보조 강조 · 호흡 형태</div></div>
+      <div class="sw"><div class="chipc" style="background:#E0E8D7"></div><div class="info"><b>Sage</b><span class="hex">#E0E8D7</span><br>불투명한 카드 · 선택 영역</div></div>
+      <div class="sw"><div class="chipc" style="background:#F9FBF5;border-bottom:1px solid #CCD6C4"></div><div class="info"><b>Soft White</b><span class="hex">#F9FBF5</span><br>안쪽 카드 · 주 버튼 글자</div></div>
+      <div class="sw"><div class="chipc" style="background:#CCD6C4"></div><div class="info"><b>Line</b><span class="hex">#CCD6C4</span><br>테두리 · 구분선</div></div>
+      <div class="sw"><div class="chipc" style="background:#36583E"></div><div class="info"><b>Forest</b><span class="hex">#36583E</span><br>주 버튼 · 링크 · 포커스</div></div>
+      <div class="sw"><div class="chipc" style="background:#263F30"></div><div class="info"><b>Ink</b><span class="hex">#263F30</span><br>글자 · 진행 · 지금</div></div>
+      <div class="sw"><div class="chipc" style="background:#5C705D"></div><div class="info"><b>Ink 2</b><span class="hex">#5C705D</span><br>보조 글자</div></div>
       <div class="sw"><div class="chipc" style="background:#A4473A"></div><div class="info"><b>Brick</b><span class="hex">#A4473A</span><br>위험 행동만</div></div>
     </div>
-    <div class="note"><label for="n2">메모: 색</label><textarea id="n2" data-note="색" placeholder="예: 꿀빛이 너무 노래요"></textarea></div>
+    <div class="note"><label for="n2">메모: 색</label><textarea id="n2" data-note="색" placeholder="예: 숲색을 조금 더 밝게 하고 싶어요"></textarea></div>
   </section>
 
   <section class="chapter" id="type">
@@ -378,23 +418,23 @@
     <p class="lede">제목과 숫자는 책 같은 명조, 본문은 Pretendard. 한글은 고운바탕, 영문과 숫자는 Newsreader가 맡아서 한국어·영어 화면의 숫자 모양이 같아요. 명조는 큰 글자에만 쓰고, 작은 글자와 버튼은 Pretendard예요. 일본어 등은 언어별 짝 명조(예: Shippori Mincho)를 정해서 이어가요.</p>
     <div>
       <div class="type-row"><div class="spec"><b>Numeral</b>Newsreader · 64 · 400 · -0.015em</div><div class="num" style="font-size:64px">01:00</div></div>
-      <div class="type-row"><div class="spec"><b>Display</b>고운바탕 / Newsreader · 34 · 400</div><div class="t-display">지금 어때요?</div></div>
+      <div class="type-row"><div class="spec"><b>Display</b>고운바탕 / Newsreader · 34 · 400</div><div class="t-display">마음에도 쉴 곳이 필요해요.</div></div>
       <div class="type-row"><div class="spec"><b>Title</b>고운바탕 / Newsreader · 22 · 400</div><div class="t-title">오늘의 추천</div></div>
-      <div class="type-row"><div class="spec"><b>Body Strong</b>Pretendard · 17 · 600</div><div class="t-strong">손 곤지곤지</div></div>
+      <div class="type-row"><div class="spec"><b>Body Strong</b>Pretendard · 17 · 600</div><div class="t-strong">짧은 명상</div></div>
       <div class="type-row"><div class="spec"><b>Body</b>Pretendard · 17 · 400</div><div class="t-body">하나를 고르면 맞는 방법을 알려드려요.</div></div>
-      <div class="type-row"><div class="spec"><b>Caption</b>Pretendard · 13 · 400</div><div class="t-cap">진동에 맞춰 두 손을 쥐었다 펴요</div></div>
+      <div class="type-row"><div class="spec"><b>Caption</b>Pretendard · 13 · 400</div><div class="t-cap">천천히 숨을 고르며 잠시 쉬어가요</div></div>
     </div>
     <div class="note"><label for="n3">메모: 글자</label><textarea id="n3" data-note="글자" placeholder="예: 숫자가 너무 얇아서 잘 안 보여요"></textarea></div>
   </section>
 
   <section class="chapter" id="shape">
     <h2>모양 · 간격</h2>
-    <p class="lede">모서리를 크게 키웠습니다. 바깥 유리 카드 32, 안쪽 흰 칸 24, 작은 칸 18. 버튼·칩·내비게이션은 모두 알약. 간격은 4의 배수(4 / 8 / 12 / 16 / 24 / 32 / 48)이고, 유리 카드 안쪽 여백은 20~24입니다. 그림자 대신 흐림과 투명도로 층을 나누고, 그림자는 떠 있는 내비게이션 하나에만 씁니다.</p>
+    <p class="lede">기본 카드는 22px 곡면, 추천 카드는 잎을 닮은 비대칭 곡면입니다. 버튼·칩·내비게이션은 알약 형태를 유지합니다. 간격은 4 / 8 / 12 / 16 / 24 / 32 / 48을 사용하고, 카드 안쪽 여백은 20~24입니다. 흐림 대신 면의 색과 얇은 선으로 층을 나눕니다.</p>
     <div class="radii">
       <div class="r" style="border-radius:12px">sm 12 · 입력</div>
       <div class="r" style="border-radius:18px">md 18 · 기분 칸</div>
-      <div class="r" style="border-radius:24px">lg 24 · 흰 칸</div>
-      <div class="r" style="border-radius:32px;width:160px;height:120px">xl 32 · 유리 카드</div>
+      <div class="r" style="border-radius:22px">lg 22 · 안쪽 카드</div>
+      <div class="r" style="border-radius:10px 34px 10px 34px;width:160px;height:120px">leaf 10 / 34 · 추천 카드</div>
       <div class="r" style="border-radius:999px;height:56px;justify-content:center;align-items:center;width:160px">pill · 버튼 · 칩</div>
     </div>
     <div class="note"><label for="n4">메모: 모양 · 간격</label><textarea id="n4" data-note="모양·간격"></textarea></div>
@@ -402,14 +442,14 @@
 
   <section class="chapter" id="comp">
     <h2>컴포넌트</h2>
-    <p class="lede">유리는 풍경 위에서만 의미가 있으니, 모든 컴포넌트를 들판 위에 올려 봅니다. 배경은 지금 시각의 풍경이에요.</p>
+    <p class="lede">안개빛 그라데이션 위에서도 정보는 불투명한 면에 놓입니다. 주 버튼은 짙은 숲색, 선택 영역은 부드러운 잎색으로 구분합니다. 배경은 정적으로 유지해 글자와 매듭에 집중할 수 있게 합니다.</p>
 
     <h3>버튼 · 칩 · 동그란 아이콘 버튼</h3>
     <div class="solo">
       <div class="stage"><svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#land"/></svg><div class="inner" data-buttons></div></div>
     </div>
 
-    <h3>기분 선택 · 추천 카드 <small>추천은 바깥 유리 + 안쪽 흰 칸 두 층</small></h3>
+    <h3>기분 선택 · 추천 카드 <small>세이지 바탕 + 부드러운 안쪽 카드</small></h3>
     <div class="solo">
       <div class="stage"><svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#land"/></svg><div class="inner"><div class="moods" data-moods></div><div data-reco></div></div></div>
     </div>
@@ -423,7 +463,7 @@
 
   <section class="chapter" id="screens">
     <h2>화면</h2>
-    <p class="lede">홈 · 숨쉬기 · 손 곤지곤지 · 쉬어가기 · 명상 · 나(기록) · 사후 체크. 숨쉬기 매듭은 들숨 4초 · 날숨 6초로 움직이고, 곤지곤지는 원판 속 빛을 쥐었다 폅니다.</p>
+    <p class="lede">홈 · 숨쉬기 · 쉬어가기 · 명상 · 나(기록) · 사후 체크. 숨쉬기와 명상은 같은 원형 매듭을 사용하고, 숨쉬기는 들숨 4초 · 날숨 6초 리듬에 맞춰 움직입니다.</p>
     <div class="phones">
 
       <div class="phone-wrap" data-screen="home"><div class="phone"><div class="screen">
@@ -432,13 +472,13 @@
           <div class="status"><span class="island"></span></div>
           <div class="topbar"><span class="chip"><span class="ic"><svg><use href="#i-cup"/></svg></span>OLLUA</span><span class="iconbtn"><svg><use href="#i-gear"/></svg></span></div>
           <div class="pad">
-            <div style="padding:8px 4px 0"><div class="t-display">지금 어때요?</div><div class="t-cap" style="margin-top:6px;font-size:15px">하나를 고르면 맞는 방법을 알려드려요.</div></div>
+            <div style="padding:8px 4px 0"><div class="t-display">마음에도 쉴 곳이 필요해요.</div><div class="t-cap" style="margin-top:6px;font-size:15px">하나를 고르면 맞는 방법을 알려드려요.</div></div>
             <div class="moods" data-moods></div>
             <div data-reco></div>
           </div>
           <div data-nav="home"></div>
         </div>
-      </div></div><div class="cap"><b>홈</b>기분을 고르면 추천 유리 카드가 올라와요</div></div>
+      </div></div><div class="cap"><b>홈</b>기분을 고르면 잎 모양 추천 카드가 올라와요</div></div>
 
       <div class="phone-wrap" data-screen="breath"><div class="phone"><div class="screen">
         <svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#land"/></svg>
@@ -457,26 +497,7 @@
             <div class="progress"><i style="width:30%" data-k-prog></i></div>
           </div>
         </div>
-      </div></div><div class="cap"><b>숨쉬기 도구</b>숨 한 번에 매듭 한 겹. 들이쉴 때 그려지고 무늬가 함께 커져, 여섯 번이면 완성</div></div>
-
-      <div class="phone-wrap" data-screen="gonji"><div class="phone"><div class="screen">
-        <svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#land"/></svg>
-        <div class="ui">
-          <div class="status"><span class="island"></span></div>
-          <div class="topbar"><span class="iconbtn" aria-label="그만하기"><svg><use href="#i-x"/></svg></span><span class="ttl">손 곤지곤지</span><span class="chip" style="padding-left:16px;height:44px">1분</span></div>
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px">
-            <div class="gstage" style="width:264px;height:264px" aria-hidden="true"><i class="open"></i><i class="halo"></i><i class="core"></i></div>
-            <div style="text-align:center"><div class="t-title" style="font-weight:500">꼭 쥐어요</div><div class="t-cap" style="margin-top:6px;font-size:14px">펴면 빛이 점선까지 퍼져요</div></div>
-          </div>
-          <div class="glass" style="margin:0 16px 24px;padding:20px;display:flex;flex-direction:column;gap:14px;flex:none">
-            <div style="display:flex;align-items:flex-end;justify-content:space-between">
-              <div><div class="label">남은 시간</div><div class="num" style="font-size:52px;margin-top:6px">00:42</div></div>
-              <span class="iconbtn" aria-label="잠시 멈춤" style="width:56px;height:56px;background:var(--ink);color:var(--haze);border:none"><svg><use href="#i-pause"/></svg></span>
-            </div>
-            <div class="progress"><i style="width:30%"></i></div>
-          </div>
-        </div>
-      </div></div><div class="cap"><b>손 곤지곤지</b>숨쉬기·명상과 같은 원판. 쥐면 빛이 작고 단단하게 모이고, 펴면 점선 고리까지 퍼져요</div></div>
+      </div></div><div class="cap"><b>숨쉬기 도구</b>명상과 같은 8방향 원형 매듭. 숨에 맞춰 무늬가 커졌다 작아지며 1분 동안 완성</div></div>
 
       <div class="phone-wrap" data-screen="calm"><div class="phone"><div class="screen">
         <svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#land"/></svg>
@@ -486,7 +507,6 @@
             <div style="padding:4px 4px 0"><div class="t-display">쉬어가기</div><div class="t-cap" style="margin-top:6px;font-size:15px">지금 필요한 만큼만 골라요.</div></div>
             <div class="quick">
               <div class="solid"><span style="width:36px;height:36px;border-radius:50%;background:var(--honey);display:flex;align-items:center;justify-content:center"><svg width="18" height="18"><use href="#i-wave"/></svg></span><div><div class="t-strong" style="font-size:15px">숨쉬기</div><div class="min">1분</div></div></div>
-              <div class="solid"><span style="width:36px;height:36px;border-radius:50%;background:var(--honey);display:flex;align-items:center;justify-content:center"><svg width="18" height="18"><use href="#i-hand"/></svg></span><div><div class="t-strong" style="font-size:15px">손 곤지곤지</div><div class="min">1분</div></div></div>
             </div>
             <div class="glass" style="padding:14px;border-radius:28px;display:flex;flex-direction:column;gap:12px">
               <div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px"><span class="t-strong">명상</span><span class="label">3개</span></div>
@@ -500,7 +520,7 @@
           </div>
           <div data-nav="calm"></div>
         </div>
-      </div></div><div class="cap"><b>쉬어가기 탭</b>1분 도구 둘 + 상황별 명상 목록</div></div>
+      </div></div><div class="cap"><b>쉬어가기 탭</b>1분 숨쉬기 + 상황별 명상 목록</div></div>
 
       <div class="phone-wrap" data-screen="meditation"><div class="phone"><div class="screen">
         <svg class="field" preserveAspectRatio="xMidYMid slice"><use href="#land"/></svg>
@@ -550,7 +570,6 @@
             </div>
             <div class="rowlist">
               <div class="row"><div class="knot mini" data-knot-static="breath"></div><div class="txt"><span class="t-strong" style="font-size:15px">숨 · 끝까지 마침</span><span class="t-cap">긴장돼요 → 생각이 많아요</span></div></div>
-              <div class="row"><span class="ic"><svg><use href="#i-hand"/></svg></span><div class="txt"><span class="t-strong" style="font-size:15px">손 · 중간에 멈춤</span><span class="t-cap">매듭 없음 · 생각이 많아요</span></div></div>
             </div>
           </div>
           <div data-nav="me"></div>
@@ -572,32 +591,32 @@
             </div>
           </div>
         </div>
-      </div></div><div class="cap"><b>사후 체크</b>들판 위 유리판 하나</div></div>
+      </div></div><div class="cap"><b>사후 체크</b>안개빛 배경 위 세이지 카드 하나</div></div>
 
     </div>
-    <div class="note"><label for="n6">메모: 화면</label><textarea id="n6" data-note="화면" placeholder="예: 홈은 좋은데 숨쉬기 화면은 풍경이 산만해요"></textarea></div>
+    <div class="note"><label for="n6">메모: 화면</label><textarea id="n6" data-note="화면" placeholder="예: 숨쉬기 화면의 배경을 조금 더 밝게 하고 싶어요"></textarea></div>
   </section>
 
   <section class="chapter" id="rules">
     <h2>규칙</h2>
     <div class="rules">
       <div class="col"><h3>하는 것</h3><ul>
-        <li>바탕은 풍경(들판) 한 장, 정보는 그 위 유리 카드에</li>
-        <li>유리 안에 다시 담을 때는 흰 칸(24)으로. 유리 안에 유리를 겹치지 않는다</li>
-        <li>한 화면의 주 행동 하나만 꿀빛 버튼</li>
+        <li>정적인 안개빛 그라데이션 위에 불투명한 세이지 카드 배치</li>
+        <li>카드는 22px 곡면, 추천 영역에는 잎을 닮은 비대칭 곡면</li>
+        <li>한 화면의 주 행동 하나만 짙은 숲색 버튼</li>
         <li>지표는 크고 가는 숫자 + 작은 라벨</li>
-        <li>기분은 점 크기로, 선택은 꿀빛 칸으로</li>
-        <li>유리 위 글자는 대비 4.5:1 이상 (모자라면 유리를 더 불투명하게)</li>
+        <li>기분은 점 크기로, 선택은 잎색 칸과 진한 글자로</li>
+        <li>일반 글자 대비는 4.5:1 이상, 주 버튼은 짙은 면에 밝은 글자</li>
       </ul></div>
       <div class="col"><h3>하지 않는 것</h3><ul>
-        <li>갈색 계열 밖의 색 (레퍼런스의 파란 하늘도 따뜻한 안개로)</li>
+        <li>경고 외에 강한 원색이나 네온색을 강조로 사용하기</li>
         <li>얼굴 이모지, 그라데이션 호흡 구</li>
         <li>카드 그림자 (떠 있는 내비게이션만 예외)</li>
-        <li>장식용 유리: 풍경이 비치지 않는 곳에는 흐림을 쓰지 않는다</li>
-        <li>동작 줄이기 설정에서 흐림 애니메이션</li>
+        <li>카드 뒤에 강한 풍경이 비쳐 글자를 읽기 어렵게 만들기</li>
+        <li>동작 줄이기 설정에서 반복 확대 애니메이션</li>
       </ul></div>
     </div>
-    <p class="t-cap" style="margin-top:20px;color:#6F5E4F;max-width:72ch;font-size:14px">앱 구현 메모: 유리 카드는 <code>expo-blur</code> 없이 반투명 색으로 만들었어요(배경 흐림 없음). 알약 탭바는 <code>NavPill</code>, 풍경은 <code>Landscape</code>(react-native-svg), 매듭은 <code>Knot</code>, 곤지곤지 원판은 <code>GonjiDisc</code>입니다.</p>
+    <p class="t-cap" style="margin-top:20px;color:#5C705D;max-width:72ch;font-size:14px">적용 범위: 디자인북의 테마와 화면 예시에만 반영했습니다. 실제 앱의 Theme Token과 화면 코드는 아직 변경하지 않았습니다. 카드에는 흐림 없이 불투명한 면을 사용합니다.</p>
     <div class="note"><label for="n7">메모: 규칙</label><textarea id="n7" data-note="규칙"></textarea></div>
   </section>
 
@@ -605,67 +624,11 @@
     <h2>메모 모으기</h2>
     <p class="lede">메모는 이 브라우저에 저장됩니다. 한 번에 복사해 대화창에 붙여 넣어 주세요.</p>
     <button class="btn ink" id="copy" style="max-width:280px">메모 전체 복사</button>
-    <p id="copied" class="t-cap" style="min-height:18px;margin-top:10px;color:#6F5E4F" aria-live="polite"></p>
+    <p id="copied" class="t-cap" style="min-height:18px;margin-top:10px;color:#5C705D" aria-live="polite"></p>
   </section>
 </div>
 
-<div class="tod" role="group" aria-label="풍경 시간 미리보기">
-  <div class="head"><div class="clock" id="todClock">12:00</div><div class="name">풍경 시간<b id="todName">낮</b></div></div>
-  <input type="range" id="todRange" min="0" max="1439" step="5" aria-label="시각">
-  <div class="marks"><span>0시</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
-  <div class="btns"><button id="todNow" aria-pressed="true">지금 시각</button><button id="todPlay" aria-pressed="false">하루 돌려보기</button></div>
-</div>
-
 <script>
-  /* ---------- 풍경 일러스트: 겹 산 · 안개 · 언덕 위 오두막과 나무 · 종이 질감 ----------
-     색은 모두 CSS 변수라 시간대에 따라 함께 바뀐다. 모양은 고정 시드라 매번 같다. */
-  (() => {
-    const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    const f = n => n.toFixed(1);
-    function ridge(W, base, amp, waves, seed, bottom, sharp = 1) {
-      const r = rng(seed), ph = [r()*6.3, r()*6.3, r()*6.3];
-      const y = x => { const u = x / W * Math.PI * 2 * waves;
-        const v = .55*Math.sin(u+ph[0]) + .3*Math.sin(u*2.3+ph[1]) + .15*Math.sin(u*5.1+ph[2]);
-        return base - amp * Math.sign(v) * Math.abs(v) ** sharp; };
-      let d = `M0 ${bottom}`; for (let i = 0; i <= 90; i++) { const x = W * i / 90; d += ` L${f(x)} ${f(y(x))}`; }
-      return { d: d + ` L${W} ${bottom}Z`, y };
-    }
-    function cabin(x, y, s) {
-      return `<g style="fill:var(--sil)">
-        <rect x="${f(x-15*s)}" y="${f(y-15*s)}" width="${f(30*s)}" height="${f(17*s)}"/>
-        <path d="M${f(x-18*s)} ${f(y-14*s)} L${f(x)} ${f(y-29*s)} L${f(x+18*s)} ${f(y-14*s)}Z"/>
-        <rect x="${f(x+7*s)}" y="${f(y-27*s)}" width="${f(4*s)}" height="${f(8*s)}"/>
-        <rect x="${f(x-46*s)}" y="${f(y-20*s)}" width="${f(3*s)}" height="${f(22*s)}"/>
-        <circle cx="${f(x-44.5*s)}" cy="${f(y-30*s)}" r="${f(11*s)}"/><circle cx="${f(x-51*s)}" cy="${f(y-22*s)}" r="${f(8*s)}"/><circle cx="${f(x-38*s)}" cy="${f(y-23*s)}" r="${f(8.5*s)}"/>
-        <circle cx="${f(x+40*s)}" cy="${f(y-8*s)}" r="${f(6*s)}"/><rect x="${f(x+39.2*s)}" y="${f(y-6*s)}" width="${f(1.6*s)}" height="${f(8*s)}"/>
-      </g>
-      <rect x="${f(x-8*s)}" y="${f(y-10*s)}" width="${f(5*s)}" height="${f(5*s)}" fill="#F6D7A0" style="opacity:var(--win)"/>
-      <rect x="${f(x+2*s)}" y="${f(y-10*s)}" width="${f(5*s)}" height="${f(5*s)}" fill="#F6D7A0" style="opacity:var(--win)"/>`;
-    }
-    function scene(W, H, hz, s, seed, cabinAt) {
-      const far = ridge(W, hz - 95*s, 70*s, 1.6, seed, hz + 10);
-      const mid = ridge(W, hz - 38*s, 40*s, 2.4, seed + 7, hz + 20, 1.4);
-      const hill = ridge(W, hz + 6*s, 16*s, 1.1, seed + 13, H);
-      const near = ridge(W, hz + 70*s, 24*s, .8, seed + 21, H);
-      const cx = W * cabinAt, cy = hill.y(cx) + 3*s;
-      const clouds = [[.18,.16,90,16],[.42,.1,120,14],[.7,.2,100,18],[.88,.12,70,12]].map(([x,y,rx,ry]) =>
-        `<ellipse cx="${f(W*x)}" cy="${f(H*y)}" rx="${f(rx*s)}" ry="${f(ry*s)}" style="fill:var(--cloud)" opacity=".7" filter="url(#cloudBlur)"/>`).join('');
-      return `<rect width="${W}" height="${H}" fill="url(#sky)"/>${clouds}
-        <circle r="${f(22*s)}" style="cx:var(--sx);cy:var(--sy);fill:var(--sun);opacity:var(--sa)"/>
-        <path d="${far.d}" style="fill:var(--m1)" opacity=".75" filter="url(#far)"/>
-        <path d="${mid.d}" style="fill:var(--m2)" opacity=".9"/>
-        <rect y="${f(hz - 70*s)}" width="${W}" height="${f(90*s)}" fill="url(#haze)"/>
-        <path d="${hill.d}" style="fill:var(--field1)"/>
-        ${cabin(cx, cy, s)}
-        <rect y="${f(hz - 10*s)}" width="${W}" height="${f(60*s)}" fill="url(#haze)" opacity=".35"/>
-        <path d="${near.d}" fill="url(#field)"/>
-        <path d="M0 ${f(hz + 150*s)} Q${W/2} ${f(hz + 110*s)} ${W} ${f(hz + 160*s)}" style="stroke:var(--glow)" stroke-width="${f(34*s)}" opacity=".3" fill="none" filter="url(#cloudBlur)"/>
-        <rect width="${W}" height="${H}" filter="url(#grain)" opacity=".09" style="mix-blend-mode:multiply"/>`;
-    }
-    document.getElementById('land').innerHTML = scene(400, 800, 360, 1, 11, .66);
-    document.getElementById('landWide').innerHTML = scene(1400, 600, 330, 1.25, 29, .72);
-  })();
-
   const MOODS = ['아주 편안해요','괜찮은 편이에요','생각이 많아요','긴장돼요','많이 힘들어요'];
   const DOTS = [6,9,12,15,18];
   const fill = (sel, html) => document.querySelectorAll(sel).forEach(el => el.innerHTML = html);
@@ -677,13 +640,13 @@
       <span class="label">오늘의 추천</span><span class="chip" style="height:30px;padding:0 12px;font-size:12px">1분</span></div>
     <div class="solid" style="padding:18px 18px 10px">
       <div style="display:flex;align-items:center;gap:12px">
-        <span style="width:44px;height:44px;border-radius:50%;background:var(--honey);display:flex;align-items:center;justify-content:center;color:#2E241C;flex:none"><svg width="20" height="20"><use href="#i-wave"/></svg></span>
+        <span style="width:44px;height:44px;border-radius:50%;background:var(--honey);display:flex;align-items:center;justify-content:center;color:#263F30;flex:none"><svg width="20" height="20"><use href="#i-wave"/></svg></span>
         <div><div class="t-title">숨쉬기</div><div class="t-cap">들숨 4초 · 날숨 6초</div></div>
       </div>
       <div class="t-cap" style="margin:12px 0 14px;font-size:14px">숨을 먼저 고르면 몸이 먼저 가라앉아요.</div>
       <button class="btn primary">시작</button>
-      <div class="route" style="padding:12px 0 6px" aria-label="순서: 숨쉬기, 손 곤지곤지, 명상">
-        <span class="st now">숨쉬기</span><span class="dash"></span><span class="st">곤지곤지</span><span class="dash"></span><span class="st">명상</span></div>
+      <div class="route" style="padding:12px 0 6px" aria-label="순서: 숨쉬기, 명상">
+        <span class="st now">숨쉬기</span><span class="dash"></span><span class="st">명상</span></div>
     </div></div>`);
 
   const NAV = on => `<div class="navpill">
@@ -705,7 +668,6 @@
     <div style="display:flex;gap:8px"><span class="iconbtn" aria-label="닫기"><svg><use href="#i-x"/></svg></span><span class="iconbtn" aria-label="설정"><svg><use href="#i-gear"/></svg></span><span class="iconbtn" aria-label="잠시 멈춤"><svg><use href="#i-pause"/></svg></span></div>`);
 
   fill('[data-misc]', `<div class="rowlist">
-      <div class="row"><span class="ic"><svg><use href="#i-hand"/></svg></span><div class="txt"><span class="t-strong">손 곤지곤지</span><span class="t-cap">진동에 맞춰 두 손을 쥐었다 펴요</span></div><svg class="chev" width="18" height="18"><use href="#i-chev"/></svg></div>
       <div class="row"><span class="ic"><svg><use href="#i-head"/></svg></span><div class="txt"><span class="t-strong">명상</span><span class="t-cap">짧은 음성 안내로 마음을 가라앉혀요</span></div><svg class="chev" width="18" height="18"><use href="#i-chev"/></svg></div>
     </div>
     <div class="seg"><span>약하게</span><span class="on">보통</span><span>세게</span></div>
@@ -713,72 +675,12 @@
       <div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div class="t-strong">무음 모드</div><div class="t-cap">진동만 울려요</div></div><span class="switch on"></span></div>
       <div class="progress"><i style="width:55%"></i></div>
     </div>
-    <div class="route"><span class="st past">숨쉬기</span><span class="dash"></span><span class="st now">곤지곤지</span><span class="dash"></span><span class="st">명상</span></div>
+    <div class="route"><span class="st past">숨쉬기</span><span class="dash"></span><span class="st now">명상</span></div>
     <div style="display:flex;justify-content:center">${NAV('calm')}</div>`);
-
-  /* ---------- 풍경 시간: 시각(시)별 키프레임을 선형 보간 ---------- */
-  const NIGHT = { sky:['#A89382','#C8B5A3','#D8C7B5'], field:['#A98761','#8A6A47','#6B5035'], m:['#9A8576','#8C7768'], glow:'#C9B49A', sun:'#FFFBF2' };
-  const DAY   = { sky:['#E9E4DD','#F6F1EA','#FBF6EE'], field:['#D8BC90','#C19A6B','#9C774C'], m:['#CBBFB2','#B7A796'], glow:'#E6CFA6', sun:'#FFF8EC' };
-  const KEYS = [
-    { h:0,    ...NIGHT, sa:.85, sx:62, sy:16 },
-    { h:4.6,  ...NIGHT, sa:.85, sx:82, sy:22 },
-    { h:5.3,  ...NIGHT, sa:0,   sx:82, sy:22 },
-    { h:5.4,  ...NIGHT, sa:0,   sx:14, sy:46 },
-    { h:6.3,  sky:['#B9A79B','#E8CDB8','#F4DCC4'], field:['#C9A57A','#A9835A','#7E5E3E'], m:['#A8968A','#9A8676'], glow:'#F0C9A0', sun:'#F7D9B0', sa:.95, sx:18, sy:40 },
-    { h:8.5,  ...DAY, sa:.6, sx:30, sy:12 },
-    { h:15,   ...DAY, sa:.6, sx:66, sy:12 },
-    { h:17.6, sky:['#B98A66','#E7B78A','#F3D3A8'], field:['#D2A66E','#AC7C4A','#734F2E'], m:['#A07E68','#8A6A55'], glow:'#F2C185', sun:'#FBE3B8', sa:1, sx:80, sy:38 },
-    { h:19,   sky:['#9E8070','#C9A288','#DDBB98'], field:['#B48A5C','#93693F','#6E4C2D'], m:['#8E7262','#7E6454'], glow:'#D8A878', sun:'#F3C99B', sa:.7, sx:86, sy:46 },
-    { h:19.9, ...NIGHT, sa:0,   sx:86, sy:46 },
-    { h:20,   ...NIGHT, sa:0,   sx:22, sy:20 },
-    { h:20.8, ...NIGHT, sa:.85, sx:28, sy:18 },
-    { h:24,   ...NIGHT, sa:.85, sx:62, sy:16 },
-  ];
-  const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
-  const mix = (a,b,t) => '#' + hex(a).map((v,i) => Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
-  const lum = h => { const [r,g,b] = hex(h).map(v => { v/=255; return v<=.03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }); return .2126*r+.7152*g+.0722*b; };
-  const NAMES = [[5.3,'밤'],[7.5,'새벽'],[16.5,'낮'],[19.4,'노을'],[24,'밤']];
-  const root = document.documentElement.style;
-
-  function applyTime(minutes) {
-    const h = (minutes / 60) % 24;
-    let i = KEYS.findIndex(k => k.h > h); if (i < 1) i = 1;
-    const a = KEYS[i-1], b = KEYS[i], t = (h - a.h) / (b.h - a.h);
-    const set = (name, v) => root.setProperty(name, v);
-    a.sky.forEach((c,j) => set(`--sky${j+1}`, mix(c, b.sky[j], t)));
-    a.field.forEach((c,j) => set(`--field${j+1}`, mix(c, b.field[j], t)));
-    a.m.forEach((c,j) => set(`--m${j+1}`, mix(c, b.m[j], t)));
-    set('--glow', mix(a.glow, b.glow, t)); set('--sun', mix(a.sun, b.sun, t));
-    const m2 = mix(a.m[1], b.m[1], t), sky3 = mix(a.sky[2], b.sky[2], t);
-    set('--sil', mix(m2, '#3A2C22', .5)); set('--cloud', mix(sky3, '#FFFFFF', .55));
-    set('--win', h >= 19 ? Math.min(1, h - 19) : h < 5 ? 1 : h < 6.5 ? (6.5 - h) / 1.5 : 0); // 해질녘부터 새벽까지 오두막 창에 불
-    set('--sa', a.sa + (b.sa - a.sa) * t);
-    set('--sx', (a.sx + (b.sx - a.sx) * t) + '%'); set('--sy', (a.sy + (b.sy - a.sy) * t) + '%');
-    const m = Math.round(minutes) % 1440;
-    document.getElementById('todClock').textContent = `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
-    document.getElementById('todName').textContent = NAMES.find(([end]) => h < end)[1];
-    document.getElementById('todRange').value = m;
-  }
-
-  const range = document.getElementById('todRange'), btnNow = document.getElementById('todNow'), btnPlay = document.getElementById('todPlay');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let mode = 'now', playFrom = 0, playStart = 0, raf = 0;
-  const nowMin = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes(); };
-  function setMode(m) { mode = m; btnNow.setAttribute('aria-pressed', m==='now'); btnPlay.setAttribute('aria-pressed', m==='play'); cancelAnimationFrame(raf); }
-  function loop(ts) { if (mode !== 'play') return; applyTime(playFrom + (ts - playStart) / 1000 * 60); raf = requestAnimationFrame(loop); } // 1초 = 1시간
-  btnNow.onclick = () => { setMode('now'); applyTime(nowMin()); };
-  btnPlay.onclick = () => {
-    if (mode === 'play') { setMode('manual'); return; }
-    setMode('play'); playFrom = +range.value; playStart = performance.now();
-    if (reduce) { applyTime(playFrom + 180); setMode('manual'); } else raf = requestAnimationFrame(loop);
-  };
-  range.oninput = () => { setMode('manual'); applyTime(+range.value); };
-  setInterval(() => { if (mode === 'now') applyTime(nowMin()); }, 30000);
-  applyTime(nowMin());
 
   /* ---------- 매듭 무늬 ----------
      같은 매듭 언어, 다른 쓰임.
-     숨쉬기: 4방향 6겹. 숨 한 번(10초)에 한 겹, 들숨 4초 동안 70%가 그려지고 날숨에 마무리. 무늬도 숨 따라 커졌다 작아진다.
+     숨쉬기: 명상과 같은 8방향 매듭을 1분 동안 그린다. 무늬는 들숨 4초 · 날숨 6초에 맞춰 커졌다 작아진다.
      명상:   8방향 촘촘한 매듭. 크기는 그대로, 한 올씩 쉼 없이 이어 그려 세션 끝에 완성. */
   (() => {
     const f = n => n.toFixed(1);
@@ -791,17 +693,6 @@
       return `<circle pathLength="1" cx="${x}" cy="${y}" r="${r}" transform="rotate(-90 ${x} ${y})"/>`; };
     const all = (fn, n) => Array.from({length:n}, (_, k) => fn(k)).join('');
 
-    // 숨쉬기: 6겹 (각 겹은 한 번에 함께 그려지는 묶음)
-    const bPetal = '<path pathLength="1" d="M0 -12 C24 -26 26 -50 0 -66 C-26 -50 -24 -26 0 -12Z"/>';
-    const bCurl  = '<path pathLength="1" d="M0 -84 L0 -93 C-5 -106 -24 -112 -24 -100 C-24 -88 -8 -92 0 -93 C8 -92 24 -88 24 -100 C24 -112 5 -106 0 -93"/>';
-    const BREATH = [
-      '<circle pathLength="1" r="7" transform="rotate(-90)"/>',
-      all(k => rotN(bPetal, k, 4), 4),
-      all(k => ringAt(45 + 90*k, 44, 17), 4),
-      '<path pathLength="1" d="M-9 -66 Q0 -76 9 -66 L66 -9 Q76 0 66 9 L9 66 Q0 76 -9 66 L-66 9 Q-76 0 -66 -9Z"/>',
-      scallop(84, 16, 13),
-      all(k => rotN(bCurl, k, 4), 4),
-    ];
     // 명상: 8방향, 한 올씩
     const mPetal = '<path pathLength="1" d="M0 -10 C14 -22 15 -40 0 -54 C-15 -40 -14 -22 0 -10Z"/>';
     const mLoop  = '<path pathLength="1" d="M0 -58 C16 -62 22 -80 8 -86 C0 -89 -4 -80 0 -74 C4 -80 0 -89 -8 -86 C-22 -80 -16 -62 0 -58Z"/>';
@@ -815,7 +706,7 @@
       scallop(94, 32, 6),
       ...Array.from({length:8}, (_, k) => rotN(mCurl, k, 8)),
     ];
-    const PATTERNS = { breath: BREATH, meditation: MED };
+    const PATTERNS = { breath: MED, meditation: MED };
     const stars = (() => { let seed = 7, out = ''; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
       for (let i = 0; i < 70; i++) { const a = r()*Math.PI*2, d = Math.sqrt(r())*112; out += `<circle cx="${f(d*Math.cos(a))}" cy="${f(d*Math.sin(a))}" r="${(.3+r()*.8).toFixed(2)}" opacity="${(.15+r()*.45).toFixed(2)}"/>`; }
       return out; })();
@@ -843,11 +734,9 @@
     const setLine = (els, v) => els.forEach(e => e.style.strokeDashoffset = 1 - v);
 
     function drawBreath(k, el) {
-      const cyc = 10, inhale = 4, n = k.lines.length; // 60초 = 숨 6번 = 6겹
-      const c = Math.min(n - 1, Math.floor(el / cyc)), t = el - c * cyc, done = el >= k.dur;
-      // 들숨에 70%, 날숨에 나머지 30%
-      const v = done ? 1 : t < inhale ? .7 * ease(t / inhale) : .7 + .3 * ease((t - inhale) / (cyc - inhale));
-      k.lines.forEach((els, i) => setLine(els, i < c ? 1 : i === c ? v : 0));
+      const cyc = 10, inhale = 4;
+      const t = el % cyc, done = el >= k.dur;
+      drawMeditation(k, el); // 같은 매듭을 세션 길이에 맞춰 완성한다
       const breathT = done ? 0 : t < inhale ? ease(t / inhale) : 1 - ease((t - inhale) / (cyc - inhale));
       k.art.setAttribute('transform', `scale(${reduce ? .9 : (.8 + .14 * breathT).toFixed(4)})`); // 원점(무늬 중심) 기준으로 확대
       const ph = k.screen.querySelector('[data-phase]');
@@ -880,7 +769,7 @@
 
 
   /* ---------- 클릭 인터랙션 ----------
-     시안 안에서 누르면: 고르기 · 토글 · 멈춤/재생 · 곤지곤지 쥐기/펴기 · 화면 이동 */
+     시안 안에서 누르면: 고르기 · 토글 · 멈춤/재생 · 화면 이동 */
   (() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const screens = document.querySelector('#screens');
@@ -901,13 +790,13 @@
       if (el.matches('.navpill .breath')) return 'breath';
       if (el.matches('.navpill .it')) { const k = el.querySelector('use').getAttribute('href').slice(3); return NAVGO[k] || null; }
       if (el.matches('.btn') && from === 'home') return 'breath';
-      if (el.matches('.quick .solid')) return t.includes('곤지') ? 'gonji' : 'breath';
+      if (el.matches('.quick .solid')) return 'breath';
       if (el.matches('.row') && from === 'calm') return 'meditation';
       if (el.matches('.iconbtn') && el.querySelector('use[href="#i-x"]')) return 'home'; // 앱처럼 그만하기 = 뒤로
       if (el.matches('.iconbtn') && el.querySelector('use[href="#i-back"]')) return 'calm';
       if (el.matches('.btn') && from === 'meditation') return 'after';
-      if (el.matches('.btn') && from === 'after') return t.startsWith('네') ? 'me' : t.startsWith('아직') ? 'gonji' : null;
-      if (el.matches('.row') && from === 'me') return el.querySelector('.knot') ? 'breath' : 'gonji';
+      if (el.matches('.btn') && from === 'after') return t.startsWith('네') ? 'me' : t.startsWith('아직') ? 'meditation' : null;
+      if (el.matches('.row') && from === 'me') return 'breath';
       return null;
     };
 
@@ -920,8 +809,6 @@
       if (k) k.paused = playing;
       const ph = scr && scr.querySelector('[data-phase]');
       if (ph && playing) ph.textContent = '잠시 멈췄어요';
-      const g = scr && scr.querySelector('.gstage');
-      if (g) { g.classList.toggle('paused', playing); const t = scr.querySelector('.gtext'); if (t && playing) t.textContent = '잠시 멈췄어요'; }
     };
 
     document.addEventListener('click', e => {
@@ -938,20 +825,6 @@
       if (to) setTimeout(() => go(to), 140); // 눌림이 보인 뒤 이동
     });
 
-    // 곤지곤지 B: 원판을 누르고 있으면 쥐기, 떼면 펴기
-    document.querySelectorAll('.gstage').forEach(g => {
-      const box = g.parentElement, title = box.querySelector('.t-title'), sub = box.querySelector('.t-cap');
-      if (title) title.classList.add('gtext');
-      g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', '누르고 있으면 쥐기, 떼면 펴기');
-      g.removeAttribute('aria-hidden');
-      const squeeze = () => { g.classList.remove('release'); if (title) title.textContent = '꼭 쥐어요'; if (sub) sub.textContent = '떼면 손을 펴요';
-        if (navigator.vibrate) navigator.vibrate(35); };
-      const release = () => { if (g.classList.contains('release')) return; g.classList.add('release'); if (title) title.textContent = '손을 펴요'; if (sub) sub.textContent = '다시 눌러서 쥐어요'; };
-      g.addEventListener('pointerdown', e => { e.preventDefault(); g.setPointerCapture(e.pointerId); squeeze(); });
-      g.addEventListener('pointerup', release); g.addEventListener('pointercancel', release);
-      g.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); squeeze(); } });
-      g.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
-    });
   })();
 
   // 이름 변경 후에도 저장된 디자인 메모를 유지한다.

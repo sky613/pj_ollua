@@ -1,16 +1,13 @@
 import { router, type Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FontFamily, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { playHaptic } from '@/haptics/haptics';
 import { useTheme } from '@/hooks/use-theme';
 import { markToolEntry } from '@/lib/appTiming';
-import { useFabCompact } from '@/lib/fabState';
 
-import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -24,22 +21,16 @@ const TABS: Record<string, { label: string; icon: IconName }> = {
 
 export const NAV_PILL_HEIGHT = 64;
 
-/**
- * 화면 아래에 뜨는 유리 알약 탭바. 고른 탭만 이름을 펼치고, 오른쪽 끝에 "숨쉬기" 바로 시작 버튼을 둔다.
- * 목록을 내려 읽는 동안에는 숨쉬기 버튼의 글자를 접어 내용을 덜 가린다.
- */
+/** 화면 아래에 뜨는 아이콘 탭바와 숨쉬기 바로 시작 버튼. */
 export function NavPill({ state, emitter, navigateToTab }: TabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const compact = useFabCompact();
   const routes = state.routes.filter((r) => TABS[r.name]);
   const focusedName = state.routes[state.index]?.name;
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + Spacing.three }]}>
-      <Animated.View
-        layout={LinearTransition.duration(200)}
-        style={[styles.pill, { backgroundColor: theme.glassStrong, borderColor: theme.glassLine }]}>
+      <View style={[styles.pill, { backgroundColor: theme.glassStrong, borderColor: theme.glassLine }]}>
         {routes.map((route) => {
           const tab = TABS[route.name];
           const on = route.name === focusedName;
@@ -58,17 +49,10 @@ export function NavPill({ state, emitter, navigateToTab }: TabBarProps) {
               }}
               style={({ pressed }) => [
                 styles.item,
-                on && [styles.itemOn, { backgroundColor: theme.primary }],
+                on && { backgroundColor: theme.primary },
                 pressed && styles.pressed,
               ]}>
               <Icon name={tab.icon} size={20} color={on ? theme.onPrimary : theme.tabInactive} />
-              {on ? (
-                <Animated.View entering={FadeIn.duration(160)}>
-                  <AppText variant="caption" style={[styles.label, { color: theme.onPrimary }]} numberOfLines={1}>
-                    {tab.label}
-                  </AppText>
-                </Animated.View>
-              ) : null}
             </Pressable>
           );
         })}
@@ -80,17 +64,10 @@ export function NavPill({ state, emitter, navigateToTab }: TabBarProps) {
             markToolEntry('fab');
             router.push({ pathname: '/tool/breath', params: { entry: 'fab', autostart: '1' } });
           }}
-          style={({ pressed }) => [styles.breath, { backgroundColor: theme.ink }, compact && styles.breathCompact, pressed && styles.pressed]}>
+          style={({ pressed }) => [styles.breath, { backgroundColor: theme.ink }, pressed && styles.pressed]}>
           <Icon name="breath" size={18} color={theme.onInk} />
-          {compact ? null : (
-            <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(80)}>
-              <AppText variant="caption" style={[styles.label, { color: theme.onInk }]} numberOfLines={1}>
-                숨쉬기
-              </AppText>
-            </Animated.View>
-          )}
         </Pressable>
-      </Animated.View>
+      </View>
     </View>
   );
 }
@@ -112,9 +89,6 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   item: { height: 48, minWidth: 48, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
-  itemOn: { paddingLeft: 14, paddingRight: 18, gap: Spacing.two },
-  breath: { height: 48, paddingLeft: 14, paddingRight: 18, gap: Spacing.two, borderRadius: Radius.pill, flexDirection: 'row', alignItems: 'center', marginLeft: Spacing.one },
-  breathCompact: { width: 48, paddingLeft: 0, paddingRight: 0, justifyContent: 'center' },
-  label: { fontFamily: FontFamily.sansStrong, fontSize: 15, lineHeight: 20 },
+  breath: { height: 48, width: 48, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center', marginLeft: Spacing.one },
   pressed: { transform: [{ scale: 0.93 }] },
 });

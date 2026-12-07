@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { BigButton } from '@/components/BigButton';
 import { Card } from '@/components/Card';
+import { EarnedKnot } from '@/components/EarnedKnot';
 import { Screen } from '@/components/Screen';
 import { ToolRoute } from '@/components/ToolRoute';
 import { AFTER_ANSWER_LABELS, nextTool, type AfterAnswer } from '@/config/mood';
@@ -26,7 +27,7 @@ export default function AfterScreen() {
   const [exhausted, setExhausted] = useState(false);
   // 지금까지 거친 도구 수(attempt)만큼 거슬러 올라가 경로의 첫 도구를 찾는다
   let first: ToolId = tool;
-  for (let i = 0; i < (3 - (params.attempt % 3)) % 3; i++) first = nextTool(first);
+  for (let i = 0; i < params.attempt % 2; i++) first = nextTool(first);
 
   const answer = async (a: AfterAnswer) => {
     if (busy) return;
@@ -46,7 +47,7 @@ export default function AfterScreen() {
       router.replace({ pathname: '/help', params: { from: 'after' } });
       return;
     }
-    // 아직이요 → 다른 도구 (세 도구를 모두 거치면 도움받을 곳 안내)
+    // 아직이요 → 다른 도구 (두 도구를 모두 거치면 도움받을 곳 안내)
     const route = retryRoute(tool, params);
     if (route.kind === 'exhausted') {
       setExhausted(true);
@@ -82,7 +83,8 @@ export default function AfterScreen() {
         </AppText>
       </View>
       <AppText color="textSecondary">정답은 없어요. 지금 느껴지는 대로 골라 주세요.</AppText>
-      <ToolRoute first={first} current={Math.min(params.attempt, 2)} />
+      <EarnedKnot sessionId={sessionId} />
+      <ToolRoute first={first} current={Math.min(params.attempt, 1)} />
       <View style={{ flex: 1 }} />
       <Card style={styles.choices}>
         <BigButton title={AFTER_ANSWER_LABELS.better} onPress={() => answer('better')} disabled={busy} />

@@ -15,12 +15,12 @@ interface ToolRouteProps {
   current: number;
 }
 
-const SHORT: Record<ToolId, string> = { breath: '숨쉬기', gonji: '곤지곤지', meditation: '명상' };
+const SHORT: Record<ToolId, string> = { breath: '숨쉬기', meditation: '명상' };
 
-/** "아직이요" 를 누르면 이어지는 세 도구를 한 줄 노선처럼 보여 준다. 지난 정거장은 줄을 긋고, 지금 정거장은 진하게. */
+/** "아직이요" 를 누르면 이어지는 두 도구를 한 줄 노선처럼 보여 준다. 지난 정거장은 줄을 긋고, 지금 정거장은 진하게. */
 export function ToolRoute({ first, current }: ToolRouteProps) {
   const theme = useTheme();
-  const stops: ToolId[] = [first, nextTool(first), nextTool(nextTool(first))];
+  const stops: ToolId[] = [first, nextTool(first)];
   return (
     <View
       style={styles.row}

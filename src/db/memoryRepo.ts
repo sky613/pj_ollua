@@ -1,8 +1,10 @@
 import type { MoodLevel } from '@/config/mood';
+import { drawKnotId, earnsKnot } from '@/lib/knotCollection';
 
 import {
   DEFAULT_SETTINGS,
   type EventRow,
+  type KnotAwardRow,
   type MoodCheckRow,
   type Repo,
   type SavedMethodRow,
@@ -30,6 +32,12 @@ export class MemoryRepo implements Repo {
   private unloads: UnloadEntryRow[] = [];
   private settings: Settings = { ...DEFAULT_SETTINGS };
   private seq = 0;
+  private awards: KnotAwardRow[] = [];
+  private random: () => number;
+
+  constructor(random: () => number = Math.random) {
+    this.random = random;
+  }
 
   async init() {}
 
@@ -48,7 +56,19 @@ export class MemoryRepo implements Repo {
 
   async completeSession(id: number, completed: boolean) {
     const s = this.sessions.find((x) => x.id === id);
-    if (s) s.completed = completed ? 1 : 0;
+    if (!s || s.completed || !completed) return;
+    const designId = earnsKnot(s.tool) ? drawKnotId(this.awards.map((a) => a.design_id), this.random) : null;
+    if (designId !== null) this.awards.push({ design_id: designId, session_id: id, acquired_at: new Date().toISOString() });
+    s.completed = 1;
+  }
+
+  async listKnotAwards(): Promise<KnotAwardRow[]> {
+    return [...this.awards].reverse().map((a) => ({ ...a }));
+  }
+
+  async getKnotAward(sessionId: number): Promise<KnotAwardRow | null> {
+    const award = this.awards.find((a) => a.session_id === sessionId);
+    return award ? { ...award } : null;
   }
 
   async lastSessionAt(tool: SessionRow['tool']) {

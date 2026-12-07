@@ -1,6 +1,5 @@
 /**
- * 명상 콘텐츠 목록. 음성 파일은 assets/audio 의 placeholder 를 교체하면 된다.
- * (파일명을 바꾸면 여기 require 경로만 수정)
+ * 안내 음성 없이 듣는 테마별 명상 음악. 각 곡의 길이는 테마의 분 수와 같다.
  */
 export type MeditationTag = 'commute' | 'beforeTalk' | 'beforeSleep' | 'angry';
 
@@ -14,14 +13,20 @@ export const MEDITATION_TAG_LABELS: Record<MeditationTag, string> = {
 export const MEDITATION_MINUTES = [3, 5, 10] as const;
 export type MeditationMinutes = (typeof MEDITATION_MINUTES)[number];
 
+export interface MeditationTrack {
+  id: string;
+  title: string;
+  /** expo-audio 가 재생할 소스 */
+  source: number;
+}
+
 export interface Meditation {
   id: string;
   title: string;
   subtitle: string;
   minutes: MeditationMinutes;
   tags: MeditationTag[];
-  /** expo-audio 가 재생할 소스 */
-  source: number;
+  tracks: [MeditationTrack, ...MeditationTrack[]];
 }
 
 export const MEDITATIONS: Meditation[] = [
@@ -31,7 +36,12 @@ export const MEDITATIONS: Meditation[] = [
     subtitle: '머리부터 발끝까지 몸의 감각을 천천히 살펴요',
     minutes: 5,
     tags: ['beforeTalk', 'angry'],
-    source: require('@/assets/audio/body-scan.wav'),
+    tracks: [
+      { id: 'body-scan', title: '고요한 숨', source: require('@/assets/audio/body-scan.m4a') },
+      { id: 'body-scan-dawn', title: '새벽의 온기', source: require('@/assets/audio/body-scan-dawn.m4a') },
+      { id: 'body-scan-wave', title: '느린 물결', source: require('@/assets/audio/body-scan-wave.m4a') },
+      { id: 'body-scan-rest', title: '편안한 쉼', source: require('@/assets/audio/body-scan-rest.m4a') },
+    ],
   },
   {
     id: 'sense-focus',
@@ -39,7 +49,12 @@ export const MEDITATIONS: Meditation[] = [
     subtitle: '지금 들리는 소리, 닿는 감촉에 머물러요',
     minutes: 3,
     tags: ['commute', 'beforeTalk', 'angry'],
-    source: require('@/assets/audio/sense-focus.wav'),
+    tracks: [
+      { id: 'sense-focus', title: '맑은 아침', source: require('@/assets/audio/sense-focus.m4a') },
+      { id: 'sense-focus-light', title: '빛의 조각', source: require('@/assets/audio/sense-focus-light.m4a') },
+      { id: 'sense-focus-dew', title: '이슬 맺힌 숲', source: require('@/assets/audio/sense-focus-dew.m4a') },
+      { id: 'sense-focus-breeze', title: '산들바람', source: require('@/assets/audio/sense-focus-breeze.m4a') },
+    ],
   },
   {
     id: 'before-sleep',
@@ -47,7 +62,12 @@ export const MEDITATIONS: Meditation[] = [
     subtitle: '하루를 내려놓고 몸을 느슨하게 풀어요',
     minutes: 10,
     tags: ['beforeSleep'],
-    source: require('@/assets/audio/before-sleep.wav'),
+    tracks: [
+      { id: 'before-sleep', title: '고요한 밤', source: require('@/assets/audio/before-sleep.m4a') },
+      { id: 'before-sleep-moon', title: '달빛 아래', source: require('@/assets/audio/before-sleep-moon.m4a') },
+      { id: 'before-sleep-cloud', title: '구름 이불', source: require('@/assets/audio/before-sleep-cloud.m4a') },
+      { id: 'before-sleep-dream', title: '꿈의 문턱', source: require('@/assets/audio/before-sleep-dream.m4a') },
+    ],
   },
 ];
 

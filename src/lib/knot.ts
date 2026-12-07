@@ -1,3 +1,5 @@
+import { KNOT_CATALOG } from './knotCollection';
+
 /**
  * 매듭 무늬 모양 (design-book/v2-glass-field.html 의 '매듭 무늬' 와 같은 도형).
  * react-native-svg 에는 pathLength 가 없어서, 곡선을 점으로 펴서 실제 길이를 미리 재 둔다.
@@ -144,6 +146,38 @@ export const KNOTS: Record<KnotKind, KnotStrand[]> = {
     [scallop(80, 12, 12)],
   ],
 };
+
+const collectionCache = new Map<number, KnotStrand[]>();
+
+/** v1 수집 매듭. 번호별 조합은 고정하고 필요한 무늬만 생성한다. */
+export function getKnotDesign(id: number): KnotStrand[] {
+  const spec = KNOT_CATALOG[id - 1];
+  if (!Number.isInteger(id) || !spec) throw new RangeError('unknown knot design');
+  const cached = collectionCache.get(id);
+  if (cached) return cached;
+  const { family, variant } = spec;
+  const symmetry = [3, 4, 5, 6, 8][Math.floor(family / 2)];
+  const pointed = family % 2 === 1;
+  const width = (pointed ? 14 : 23) + (variant % 3) * 2;
+  const reach = 54 + (variant % 5) * 3;
+  const petal = pointed
+    ? `M0 -12 Q${width} -34 0 -${reach} Q-${width} -34 0 -12Z`
+    : `M0 -12 C${width} -24 ${width + 4} -48 0 -${reach} C-${width + 4} -48 -${width} -24 0 -12Z`;
+  const offset = variant % 2 ? 180 / symmetry : 0;
+  const petals = all(symmetry, (k) => line(rot(sample(petal), (k * 360) / symmetry + offset)));
+  const strands: KnotStrand[] = [
+    [line(circlePts(0, 0, 5 + variant % 4))],
+    petals,
+    all(symmetry, (k) => ringAt((k * 360) / symmetry + offset + 180 / symmetry, 43 + variant % 3 * 3, 9 + variant % 5 * 2)),
+    [scallop(79 + variant % 3 * 3, symmetry * (variant % 2 ? 4 : 3), 8 + variant % 4 * 2)],
+  ];
+  if (variant >= 5) {
+    strands.push(all(symmetry, (k) => line(rot(sample(M_LOOP), (k * 360) / symmetry + offset))));
+  }
+  strands.push(all(symmetry, (k) => line(rot(sample(pointed ? M_CURL : B_CURL), (k * 360) / symmetry + offset))));
+  collectionCache.set(id, strands);
+  return strands;
+}
 
 /** 원판 뒤에 흩어진 작은 별 (고정 시드) */
 export const KNOT_STARS = (() => {

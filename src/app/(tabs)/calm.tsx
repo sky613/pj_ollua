@@ -47,18 +47,18 @@ export default function CalmScreen() {
       </AppText>
 
       <View style={styles.tiles}>
-        {(['breath', 'gonji'] as const).map((t) => (
+        {(['breath'] as const).map((t) => (
           <Pressable
             key={t}
             accessibilityRole="button"
             accessibilityLabel={`${TOOL_LABELS[t]}, 1분. ${TOOL_DESCRIPTIONS[t]}`}
             onPress={() => {
               markToolEntry('calm');
-              router.push({ pathname: t === 'breath' ? '/tool/breath' : '/tool/gonji', params: passThrough });
+              router.push({ pathname: '/tool/breath', params: passThrough });
             }}
             style={({ pressed }) => [styles.tile, { backgroundColor: theme.surface }, pressed && styles.pressed]}>
             <View style={[styles.tileIcon, { backgroundColor: theme.primary }]}>
-              <Icon name={t === 'breath' ? 'breath' : 'hand'} size={22} color={theme.onPrimary} />
+              <Icon name={'breath'} size={22} color={theme.onPrimary} />
             </View>
             <AppText variant="bodyStrong">{TOOL_LABELS[t]}</AppText>
             <AppText variant="caption" color="textSecondary" numberOfLines={2}>

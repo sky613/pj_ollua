@@ -11,54 +11,75 @@ import { Knot } from '@/components/Knot';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Screen } from '@/components/Screen';
 import { ToolTopBar } from '@/components/ToolTopBar';
-import { findMeditation, MEDITATION_TAG_LABELS } from '@/config/meditations';
+import { findMeditation, MEDITATION_TAG_LABELS, type Meditation } from '@/config/meditations';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMmSs } from '@/lib/format';
 import { KNOTS, overlappedProgress } from '@/lib/knot';
-import { finishSession, parseToolParams, startSession, toolParamsForRoute, type ToolRouteParams } from '@/lib/sessionFlow';
+import { findResumePlayback, selectMeditationPlayback, updateMeditationProgress, type MeditationPlayback } from '@/lib/meditationPlayback';
+import { finishSession, parseToolParams, startSession, toolParamsForRoute, type ParsedToolParams, type ToolRouteParams } from '@/lib/sessionFlow';
 import { useSettings } from '@/lib/SettingsContext';
 
 const SKIP_SEC = 15;
-const RESUME_MIN_SEC = 5;
 const SAVE_EVERY_SEC = 5;
 
 export default function MeditationScreen() {
   const raw = useLocalSearchParams<ToolRouteParams & { id: string }>();
   const params = useMemo(() => parseToolParams(raw), [raw]);
   const meditation = findMeditation(raw.id);
-  const { settings, update } = useSettings();
+  const [selection, setSelection] = useState<{ meditationId: string; playback: MeditationPlayback } | null>(null);
+  const playback = selection?.meditationId === meditation?.id ? selection?.playback ?? null : null;
+
+  return (
+    <MeditationContent
+      key={`${raw.id}:${playback?.track.id ?? 'idle'}`}
+      meditation={meditation}
+      params={params}
+      playback={playback}
+      onBegin={(next) => {
+        if (meditation) setSelection({ meditationId: meditation.id, playback: next });
+      }}
+    />
+  );
+}
+
+// 곡을 고를 때만 다시 mount하여 로딩 중이나 재렌더링 때 음원이 바뀌지 않게 한다.
+function MeditationContent({ meditation, params, playback, onBegin }: {
+  meditation: Meditation | undefined;
+  params: ParsedToolParams;
+  playback: MeditationPlayback | null;
+  onBegin: (playback: MeditationPlayback) => void;
+}) {
+  const { settings, ready, update } = useSettings();
   const theme = useTheme();
   const { width } = useWindowDimensions();
 
-  const player = useAudioPlayer(meditation?.source ?? null);
+  const player = useAudioPlayer(playback?.track.source ?? null);
   const status = useAudioPlayerStatus(player);
   const sessionIdRef = useRef<number | null>(null);
   const finishedRef = useRef(false);
-  const lastSavedRef = useRef(0);
-  const [started, setStarted] = useState(false);
+  const startRequestedRef = useRef(false);
+  const positionReadyRef = useRef(false);
+  const lastSavedRef = useRef(playback?.positionSec ?? 0);
+  const started = playback !== null;
 
-  const savedPos = meditation ? settings.meditationProgress[meditation.id] ?? 0 : 0;
-  const canResume = savedPos >= RESUME_MIN_SEC && !started;
-
-  // 백그라운드/화면 꺼짐 재생
-  useEffect(() => {
-    setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => {});
-  }, []);
+  const resume = meditation ? findResumePlayback(meditation, settings.meditationProgress) : null;
+  const canResume = resume !== null && !started;
 
   const saveProgress = useCallback(
     (sec: number) => {
-      if (!meditation) return;
-      void update({ meditationProgress: { ...settings.meditationProgress, [meditation.id]: Math.max(0, Math.floor(sec)) } });
+      if (!meditation || !playback) return;
+      void update({ meditationProgress: updateMeditationProgress(meditation, settings.meditationProgress, playback.track.id, sec) });
     },
-    [meditation, settings.meditationProgress, update],
+    [meditation, playback, settings.meditationProgress, update],
   );
 
   const begin = useCallback(
     async (fromSec: number) => {
-      if (!meditation) return;
-      setStarted(true);
-      finishedRef.current = false;
+      if (!meditation || !playback) return;
+      // 백그라운드/화면 꺼짐 재생
+      await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => {});
+      if (finishedRef.current) return;
       try {
         sessionIdRef.current = await startSession({
           tool: 'meditation',
@@ -69,21 +90,40 @@ export default function MeditationScreen() {
       } catch {
         sessionIdRef.current = null;
       }
+      if (finishedRef.current) {
+        if (sessionIdRef.current) void finishSession(sessionIdRef.current, false);
+        return;
+      }
       try {
-        player.setActiveForLockScreen(true, { title: meditation.title, artist: 'OLLUA' });
+        player.setActiveForLockScreen(true, { title: playback.track.title, artist: 'OLLUA', albumTitle: meditation.title });
       } catch {
-        // lock screen metadata is optional
+        // 잠금 화면 메타데이터를 지원하지 않는 환경에서는 생략한다.
       }
       if (fromSec > 0) await player.seekTo(fromSec);
+      if (finishedRef.current) return;
+      positionReadyRef.current = true;
+      saveProgress(fromSec);
       player.play();
     },
-    [meditation, params, player],
+    [meditation, playback, params, player, saveProgress],
   );
+
+  useEffect(() => {
+    finishedRef.current = false;
+    return () => { finishedRef.current = true; };
+  }, []);
+
+  // 곡을 고른 뒤 소스 로딩이 끝났을 때 한 번만 세션을 시작한다.
+  useEffect(() => {
+    if (!playback || !status.isLoaded || startRequestedRef.current) return;
+    startRequestedRef.current = true;
+    void begin(playback.positionSec);
+  }, [playback, status.isLoaded, begin]);
 
   // 주기적으로 이어 듣기 위치 저장
   useEffect(() => {
     if (!started || !status.playing) return;
-    if (status.currentTime - lastSavedRef.current >= SAVE_EVERY_SEC) {
+    if (Math.abs(status.currentTime - lastSavedRef.current) >= SAVE_EVERY_SEC) {
       lastSavedRef.current = status.currentTime;
       saveProgress(status.currentTime);
     }
@@ -112,10 +152,11 @@ export default function MeditationScreen() {
       // ignore
     }
     if (started && !finishedRef.current) {
-      saveProgress(status.currentTime);
+      saveProgress(positionReadyRef.current ? status.currentTime : playback.positionSec);
       const id = sessionIdRef.current;
       if (id) void finishSession(id, false, { positionSec: Math.floor(status.currentTime) });
     }
+    finishedRef.current = true;
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)/calm');
   };
@@ -149,6 +190,7 @@ export default function MeditationScreen() {
         {meditation.subtitle}
         {tags ? ` · ${tags}` : ''}
       </AppText>
+      {playback ? <AppText variant="caption" color="textSecondary" center>{playback.track.title}</AppText> : null}
     </View>
   );
 
@@ -161,11 +203,11 @@ export default function MeditationScreen() {
           <Card style={styles.player}>
             {titles}
             {canResume ? (
-              <BigButton title="이어 듣기" subtitle={`${formatMmSs(savedPos * 1000)} 부터`} onPress={() => begin(savedPos)} />
+              <BigButton title="이어 듣기" subtitle={`${resume.track.title} · ${formatMmSs(resume.positionSec * 1000)} 부터`} onPress={() => onBegin(resume)} />
             ) : null}
-            <BigButton title="처음부터 듣기" tone={canResume ? 'secondary' : 'primary'} onPress={() => begin(0)} />
+            <BigButton title="처음부터 듣기" disabled={!ready} tone={canResume ? 'secondary' : 'primary'} onPress={() => onBegin(selectMeditationPlayback(meditation))} />
             <AppText variant="caption" color="textSecondary" center>
-              화면을 꺼도 계속 들을 수 있어요
+              안내 음성 없이 음악만 랜덤으로 재생돼요. 화면을 꺼도 계속 들을 수 있어요
             </AppText>
           </Card>
         ) : (
@@ -217,7 +259,7 @@ export default function MeditationScreen() {
                 player.pause();
                 saveProgress(0);
                 const id = sessionIdRef.current;
-                (id ? finishSession(id, true, { endedEarlyAtSec: Math.floor(status.currentTime) }) : Promise.resolve()).finally(goAfter);
+                (id ? finishSession(id, false, { endedEarlyAtSec: Math.floor(status.currentTime) }) : Promise.resolve()).finally(goAfter);
               }}
             />
           </Card>

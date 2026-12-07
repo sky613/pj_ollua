@@ -66,18 +66,18 @@ assets/audio/              명상 음성 placeholder (교체 가능)
 
 ## 음성 파일 교체
 
-`assets/audio/*.wav` 를 같은 파일명의 실제 음성으로 바꾸거나, `src/config/meditations.ts` 의 `source` 경로를 수정한다.
+`assets/audio/` 의 명상 음악(`*.m4a`)과 신호음(`cue-*.wav`)을 같은 파일명의 실제 음성으로 바꾸거나, `src/config/meditations.ts` 의 `source` 경로를 수정한다.
 ## OLLUA 이름 및 EAS 연결
 
 앱 표시 이름은 `OLLUA`, Package 이름·Expo Slug·URL Scheme은 `ollua`다. Android Package ID `com.shimpyo.app`과 SQLite 파일명 `shimpyo.db`는 기존 설치와 기록의 연속성을 위해 유지한다. 작업 폴더 이름은 앱 이름과 독립적이다.
 
-기존 EAS Project ID와 Updates URL은 제거했다. 새 프로젝트를 연결할 때 다음 순서로 실행한다.
+EAS 프로젝트는 팀 계정 `ollua`의 `@ollua/ollua`에 연결되어 있다(`app.json`의 `owner`, `extra.eas.projectId`, `updates.url`). 다른 프로젝트로 바꿀 때는 이 세 값을 지운 뒤 다음 순서로 실행한다. CLI가 Plugin이 넣는 값(`UIBackgroundModes`, Android `permissions`, `extra.router`)까지 `app.json`에 써넣으므로 실행 후 그 부분은 되돌린다.
 
 ```bash
 npx eas-cli@latest init
 npx eas-cli@latest update:configure
 ```
 
-새 Project ID와 Updates URL이 설정되었는지 `app.json`을 확인한 뒤 새 Native Build를 만든다. 기존 Build는 새 URL Scheme과 Updates 설정을 자동으로 반영하지 않는다.
+JS 변경은 빌드 없이 `npx eas-cli@latest update --channel preview --message "..."`로 게시한다. Native 변경으로 fingerprint가 바뀌면 새 Build가 필요하다.
 
 Docker Resource 접두사는 `pj_ollua`다. 기존 이름으로 생성된 Container와 Cache Volume은 자동 이전되지 않으며, 새 환경에는 Dependency 설치가 필요하다.

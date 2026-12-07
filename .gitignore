@@ -63,3 +63,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Playwright MCP 브라우저 스냅샷·콘솔 로그
+.playwright-mcp/

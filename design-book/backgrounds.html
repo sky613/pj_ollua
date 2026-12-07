@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLLUA · 배경 다섯 가지</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#263f30;font-family:system-ui,'Malgun Gothic',sans-serif;line-height:1.65}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-underline-offset:5px}button:focus-visible,a:focus-visible{outline:3px solid #36583e;outline-offset:5px}.book{max-width:1340px;margin:auto;padding:28px 40px 60px}.mast{display:flex;justify-content:space-between;align-items:center;padding-bottom:23px;border-bottom:1px solid #d1d9cb;font-size:12px}.logo{font-weight:700;font-size:21px;letter-spacing:.18em}.mast small{font-size:10px;letter-spacing:.12em;margin-left:15px;color:#64755e}.intro{padding:36px 0 24px}.eyebrow{font-size:10px;letter-spacing:.18em}.intro h1{font-family:Georgia,'Batang',serif;font-size:42px;font-weight:400;letter-spacing:-.05em;margin:12px 0}.intro p{color:#64755e;font-size:14px;margin:0}.choices{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.choice{background:#fafbf7;border:1px solid #cfd8c7;border-radius:16px;padding:7px;text-align:left;position:relative}.choice[aria-pressed=true]{outline:2px solid #36583e;outline-offset:2px}.choice:hover{border-color:#36583e}.sample{height:120px;border-radius:10px;position:relative;overflow:hidden}.sample:after{content:'';position:absolute;bottom:15px;left:15px;right:35px;height:24px;border:1px solid #ccd6c4;background:#e0e8d7;border-radius:8px}.choice .name{display:block;font-size:12px;padding:10px 6px 1px;font-weight:600}.choice .name small{font-size:10px;font-weight:400;color:#64755e;margin-right:5px}.choice p{font-size:10px;color:#64755e;margin:0;padding:0 6px 8px}.detail{display:grid;grid-template-columns:minmax(210px,1fr) minmax(620px,2.5fr);gap:24px;margin-top:32px;padding:30px;background:#e8ece2;border:1px solid #d7decf;border-radius:24px}.notes{padding:15px 5px;display:flex;flex-direction:column}.number{font:italic 48px Georgia,serif;color:#8b9b7b;line-height:1}.notes h2{font:400 27px Georgia,'Batang',serif;letter-spacing:-.05em;margin:20px 0 4px}.english{font:italic 17px Georgia,serif;color:#64755e;margin-bottom:18px}.description{font-size:13px;word-break:keep-all;color:#5a7057}.spec{margin:14px 0;font-size:12px}.spec div{padding:12px 0;border-top:1px solid #cbd5c2}.spec dt{font-size:10px;color:#6c7c62}.spec dd{margin:5px 0}.recommend{font-size:12px;border-left:2px solid #8b9b7b;padding-left:12px;margin-top:auto;color:#52654c}.previews{display:flex;justify-content:center;gap:28px}.preview{width:280px;flex:none}.caption{display:flex;justify-content:space-between;font-size:10px;color:#64755e;letter-spacing:.08em;margin:0 4px 12px}.frame{height:656px;width:280px;overflow:hidden;border-radius:43px;box-shadow:0 14px 28px #263f3010;background:#d7dfd0}iframe{border:0;width:280px;height:656px;pointer-events:none;display:block}.message{font-size:12px;color:#64755e;margin:18px 0;min-height:20px}.footer{margin-top:28px;padding-top:20px;border-top:1px solid #d1d9cb;font-size:11px;display:flex;justify-content:space-between;gap:20px;color:#64755e}
+@media(max-width:1000px){.detail{grid-template-columns:1fr}.notes{display:block;padding:0}.number{float:left;font-size:38px;margin-right:16px}.notes h2{margin-top:0}.english{margin-bottom:10px}.spec{display:flex;gap:20px}.spec div{flex:1}.recommend{margin-bottom:0}.choice p{font-size:9px}.sample{height:100px}}
+@media(max-width:640px){.book{padding:20px 16px 40px}.mast small{display:none}.intro h1{font-size:31px}.choices{grid-template-columns:repeat(2,1fr)}.choice:last-child{grid-column:1/-1}.sample{height:95px}.detail{padding:24px 12px;gap:20px}.notes{padding:0 8px}.previews{flex-direction:column;align-items:center}.spec{display:block}.footer{display:block}.footer span{display:block;margin-top:5px}}
+</style>
+</head>
+<body>
+<main class="book">
+  <header class="mast"><div><span class="logo">OLLUA</span><small>BACKGROUND STUDIES / FOREST RETREAT</small></div><a href="index.html">디자인북으로 ↗</a></header>
+  <section class="intro"><div class="eyebrow">SAME DESIGN, DIFFERENT ATMOSPHERE</div><h1>어떤 배경에서 쉬고 싶나요?</h1><p>현재 포레스트 테마에 배경만 바꾼 다섯 가지 예시입니다. 카드를 눌러 같은 홈·숨쉬기 화면에서 비교해 보세요.</p></section>
+  <nav class="choices" aria-label="배경 시안 선택"></nav>
+  <section class="detail" aria-label="선택한 배경 미리보기">
+    <aside class="notes" id="notes"></aside>
+    <div class="previews"><div class="preview"><div class="caption"><span>01 / HOME</span><span>정보와의 조화</span></div><div class="frame"><iframe src="index.html" title="선택한 배경의 홈 화면" tabindex="-1" inert data-preview="home"></iframe></div></div><div class="preview"><div class="caption"><span>02 / BREATHING</span><span>매듭과의 조화</span></div><div class="frame"><iframe src="index.html" title="선택한 배경의 숨쉬기 화면" tabindex="-1" inert data-preview="breath"></iframe></div></div></div>
+  </section>
+  <p class="message" role="status" aria-live="polite" id="message">미리보기를 준비하고 있습니다.</p>
+  <footer class="footer"><span>BACKGROUND EXPLORATIONS / 01—05</span><span>배경 선택용 예시 · index.html 배경에는 아직 미적용</span></footer>
+</main>
+<script>
+const svg = content => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="850" viewBox="0 0 400 850">${content}</svg>`)}")`;
+const lake = svg('<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#e8efea"/><stop offset="1" stop-color="#f3f4e9"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#c4d9d2"/><stop offset="1" stop-color="#e7eee4"/></linearGradient></defs><path fill="url(#s)" d="M0 0h400v850H0z"/><path fill="#cbd8cc" d="M0 290Q75 220 160 285T400 260V400H0z"/><path fill="#b5c9bf" d="M0 325Q110 300 200 330T400 310V405H0z"/><path fill="url(#w)" d="M0 365h400v485H0z"/><g stroke="#f5f8f0" fill="none" opacity=".7"><path d="M15 395h210m50 22h110M50 480h190m-100 65h210M0 640h220m-160 90h310M90 800h250"/></g>');
+const windowLight = svg('<defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#f6f3e8"/><stop offset="1" stop-color="#e4e9d8"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="7"/></filter></defs><path fill="url(#p)" d="M0 0h400v850H0z"/><g transform="rotate(-24 200 350)" fill="#6c8054" opacity=".12" filter="url(#b)"><path d="M40-100h25v1100H40zM230-100h18v1100h-18zM-150 280h800v22h-800zM-150 545h800v28h-800z"/></g><path d="M290 850Q335 680 400 590" fill="none" stroke="#879b76" stroke-width="20" opacity=".08"/>');
+const paper = svg('<defs><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><pattern id="f" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 2h8M2 0v8" stroke="#839374" stroke-opacity=".045" stroke-width=".5"/></pattern></defs><path fill="#f2f0e7" d="M0 0h400v850H0z"/><path fill="url(#f)" d="M0 0h400v850H0z"/><path filter="url(#n)" opacity=".065" d="M0 0h400v850H0z"/>');
+const options = [
+  {name:'무지 세이지',en:'Quiet Sage',short:'장식 없이, 여백만',desc:'풍경을 완전히 걷어내고 옅은 세이지 한 색만 남겼습니다. 카드와 매듭이 가장 또렷하고, 오래 보아도 시선이 흩어지지 않습니다.',bg:'#F1F4EB',texture:'단색 · 그림자 없음',feel:'정갈함 / 집중 / 가벼움',fit:'정보가 먼저 보이는 단정한 앱을 원할 때. 다섯 안 중 가장 절제된 방향입니다.'},
+  {name:'안개빛 그라데이션',en:'Morning Haze',short:'경계 없이 번지는 빛',desc:'밝은 안개와 잎빛이 화면 가장자리에서 천천히 섞입니다. 구체적인 풍경 없이도 깊이가 느껴지고, 어두운 매듭과 은은하게 대비됩니다.',bg:'radial-gradient(ellipse at 90% 10%,#d1dfc7 0,transparent 55%),radial-gradient(ellipse at 0% 75%,#e3e9d6 0,transparent 60%),linear-gradient(160deg,#f9faf4,#e5eee5)',texture:'부드러운 색 번짐 · 정적인 배경',feel:'공기감 / 부드러움 / 맑음',fit:'기존 숲 분위기는 남기면서 나무와 산 같은 장식은 줄이고 싶을 때.'},
+  {name:'잔잔한 호수',en:'Still Water',short:'수평선이 만드는 안정감',desc:'안개 낀 물가와 낮은 능선을 넓게 펼쳤습니다. 나무 실루엣 대신 수평선과 성긴 물결로, 탁 트인 휴식의 장면을 만듭니다.',bg:`${lake} center / cover no-repeat`,texture:'낮은 능선 · 잔물결 일러스트',feel:'개방감 / 고요함 / 자연',fit:'배경에 분명한 장소가 있으면 좋겠고, 숲보다 시야가 열린 풍경을 원할 때.'},
+  {name:'오후의 창가',en:'Window Light',short:'햇살이 지나간 자리',desc:'따뜻한 바탕에 흐릿한 창틀 그림자를 드리웠습니다. 풍경을 직접 보여주지 않고도, 조용한 방에 앉아 쉬는 듯한 일상적인 온기를 줍니다.',bg:`${windowLight} center / cover no-repeat`,texture:'사선으로 드리운 창틀 그림자',feel:'따뜻함 / 일상 / 아늑함',fit:'자연 풍경보다 내 방이나 작은 작업실 같은 편안한 분위기가 좋을 때.'},
+  {name:'종이 질감',en:'Soft Paper',short:'손끝에 닿을 듯 담백하게',desc:'미세한 섬유와 입자만 더한 따뜻한 종이 바탕입니다. 멀리서는 무지처럼 단순하고, 가까이서는 인쇄물 같은 부드러운 결이 느껴집니다.',bg:`${paper} center / cover no-repeat`,texture:'미세한 입자 · 옅은 섬유 무늬',feel:'차분함 / 촉감 / 아날로그',fit:'현재 명조 글꼴과 어울리는 책이나 일기장 같은 질감을 원할 때.'}
+];
+const frames=[...document.querySelectorAll('iframe')];
+let selected=0;
+function applyPreview(frame){
+  const doc=frame.contentDocument;
+  if(!doc?.querySelector('.phone'))return;
+  let style=doc.querySelector('#background-preview-style');
+  if(!style){style=doc.createElement('style');style.id='background-preview-style';doc.head.append(style);}
+  style.textContent=`html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}body>svg{position:absolute!important}.book{margin:0!important;padding:0!important;max-width:none!important}.book>:not(#screens),#screens>:not(.phones),.tod{display:none!important}#screens{padding:0!important;margin:0!important}.phones{display:block!important}.phone-wrap{display:none!important}.phone-wrap[data-screen="${frame.dataset.preview}"]{display:block!important;gap:0!important;width:279px!important}.phone-wrap .cap{display:none!important}.phone{margin:0!important;box-shadow:none!important}.screen>.field{display:none!important}.screen{background:${options[selected].bg}!important}.screen .navpill{position:absolute!important}`;
+}
+function choose(index){
+  selected=index;const o=options[index];
+  [...document.querySelectorAll('.choice')].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  document.querySelector('#notes').innerHTML=`<div class="number">0${index+1}</div><h2>${o.name}</h2><div class="english">${o.en}</div><p class="description">${o.desc}</p><dl class="spec"><div><dt>TEXTURE</dt><dd>${o.texture}</dd></div><div><dt>ATMOSPHERE</dt><dd>${o.feel}</dd></div></dl><p class="recommend">${o.fit}</p>`;
+  frames.forEach(applyPreview);
+  document.querySelector('#message').textContent=`0${index+1} ${o.name} · 카드, 글꼴, 매듭은 유지하고 화면 배경만 바꾼 미리보기입니다.`;
+}
+options.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='choice';b.innerHTML=`<div class="sample" style='background:${o.bg}' aria-hidden="true"></div><span class="name"><small>0${i+1}</small>${o.name}</span><p>${o.short}</p>`;b.addEventListener('click',()=>choose(i));document.querySelector('.choices').append(b);});
+frames.forEach(f=>f.addEventListener('load',()=>applyPreview(f)));
+choose(0);
+</script>
+</body>
+</html>

@@ -64,6 +64,14 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "owner": "sky613"
+    "owner": "ollua",
+    "extra": {
+      "eas": {
+        "projectId": "64600a18-b63f-46fc-823e-e68c1ead2422"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/64600a18-b63f-46fc-823e-e68c1ead2422"
+    }
   }
 }

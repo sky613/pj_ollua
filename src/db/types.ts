@@ -4,7 +4,8 @@ import { DEFAULT_UNLOAD_REMINDER_TIME, DEFAULT_WORRY_OPEN_TIME } from '@/config/
 import type { HapticStrength } from '@/haptics/haptics';
 
 /** sessions.tool: 진정 도구 + 하루 한 줄 비우기 매듭(unload, 시간 없이 바로 완료) */
-export type SessionTool = ToolId | 'unload';
+// 기존 곤지곤지 기록을 읽기 위해 저장소 타입에는 남겨 둔다.
+export type SessionTool = ToolId | 'gonji' | 'unload';
 
 export interface SessionRow {
   id: number;
@@ -13,6 +14,13 @@ export interface SessionRow {
   duration_sec: number;
   completed: 0 | 1;
   started_at: string;
+}
+
+/** v1 매듭의 고정 번호와 지급한 완료 기록. 원본 이미지는 저장하지 않는다. */
+export interface KnotAwardRow {
+  design_id: number;
+  session_id: number;
+  acquired_at: string;
 }
 
 export interface MoodCheckRow {
@@ -123,6 +131,8 @@ export interface Repo {
   /** tool 의 가장 최근 세션 시작 시각 (없으면 null) */
   lastSessionAt(tool: SessionTool): Promise<string | null>;
   completeSession(id: number, completed: boolean): Promise<void>;
+  listKnotAwards(): Promise<KnotAwardRow[]>;
+  getKnotAward(sessionId: number): Promise<KnotAwardRow | null>;
   listSessionsWithMood(limit: number): Promise<SessionWithMood[]>;
 
   addMoodCheck(input: { level: MoodLevel; context: 'before' | 'after'; sessionId: number | null }): Promise<number>;

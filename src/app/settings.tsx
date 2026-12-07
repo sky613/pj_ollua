@@ -11,7 +11,6 @@ import { Screen } from '@/components/Screen';
 import { Segmented } from '@/components/Segmented';
 import { ToggleRow } from '@/components/ToggleRow';
 import { MEDICAL_DISCLAIMER } from '@/config/helplines';
-import { GONJI_DEFAULTS } from '@/config/tools';
 import { LATE_OPEN_NOTICE, TIME_STEP_MIN } from '@/config/worry';
 import { MinTouch, Radius, Spacing } from '@/constants/theme';
 import type { ThemeMode } from '@/db';
@@ -21,34 +20,6 @@ import { formatDateShort } from '@/lib/format';
 import { ensureNotificationPermission, refreshReminders } from '@/lib/notifications';
 import { useSettings } from '@/lib/SettingsContext';
 import { formatHmKorean, isLateOpenTime, shiftHm } from '@/lib/worryLock';
-
-const STEP = 5;
-
-function Stepper({ label, value, onChange, min, max }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number }) {
-  const theme = useTheme();
-  const btn = (text: string, delta: number, disabled: boolean) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label} ${delta > 0 ? '늘리기' : '줄이기'}`}
-      disabled={disabled}
-      onPress={() => onChange(Math.min(max, Math.max(min, value + delta)))}
-      style={[styles.stepBtn, { backgroundColor: theme.surfaceAlt, borderColor: theme.border }, disabled && { opacity: 0.4 }]}>
-      <AppText variant="title">{text}</AppText>
-    </Pressable>
-  );
-  return (
-    <View style={styles.stepRow}>
-      <AppText variant="bodyStrong" style={{ flex: 1 }}>
-        {label}
-      </AppText>
-      {btn('−', -STEP, value - STEP < min)}
-      <AppText variant="title" style={styles.stepValue} accessibilityLabel={`${label} 분당 ${value}회`}>
-        {value}
-      </AppText>
-      {btn('+', STEP, value + STEP > max)}
-    </View>
-  );
-}
 
 /** 30분 단위 시간 조절. 하루를 넘으면 반대쪽으로 돈다 */
 function TimeStepper({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
@@ -85,9 +56,6 @@ export default function SettingsScreen() {
     await refreshReminders(ask);
     if (ask && Platform.OS !== 'web') setPermissionOff(!(await ensureNotificationPermission(false)));
   };
-
-  const setStart = (v: number) => update({ gonjiStartBpm: v, gonjiEndBpm: Math.min(settings.gonjiEndBpm, v) });
-  const setEnd = (v: number) => update({ gonjiEndBpm: v, gonjiStartBpm: Math.max(settings.gonjiStartBpm, v) });
 
   return (
     <Screen>
@@ -173,21 +141,6 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
-        <AppText variant="bodyStrong">곤지곤지 박자 (분당 횟수)</AppText>
-        <AppText variant="caption" color="textSecondary">
-          시작 박자에서 끝 박자로 전체 시간에 걸쳐 천천히 느려져요.
-        </AppText>
-        <Stepper label="시작" value={settings.gonjiStartBpm} onChange={setStart} min={GONJI_DEFAULTS.minBpm} max={GONJI_DEFAULTS.maxBpm} />
-        <Stepper label="끝" value={settings.gonjiEndBpm} onChange={setEnd} min={GONJI_DEFAULTS.minBpm} max={GONJI_DEFAULTS.maxBpm} />
-        <BigButton
-          title="기본값으로"
-          size="md"
-          tone="ghost"
-          onPress={() => update({ gonjiStartBpm: GONJI_DEFAULTS.startBpm, gonjiEndBpm: GONJI_DEFAULTS.endBpm })}
-        />
-      </Card>
-
-      <Card>
         <BigButton
           title="처음 안내 다시 보기"
           size="md"
@@ -225,6 +178,5 @@ function codeVersionLabel(): string {
 const styles = StyleSheet.create({
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   stepBtn: { width: MinTouch, height: MinTouch, borderRadius: Radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  stepValue: { width: 56, textAlign: 'center' },
   timeValue: { minWidth: 110, textAlign: 'center' },
 });

@@ -22,15 +22,13 @@ export const MOOD_EMOJI: Record<MoodLevel, string> = {
 
 /** 마음 체크 값에 따른 추천 도구 */
 export function recommendTool(level: MoodLevel): ToolId {
-  if (level >= 4) return 'breath';
-  if (level === 3) return 'gonji';
+  if (level >= 3) return 'breath';
   return 'meditation';
 }
 
 /** "아직이요" 를 눌렀을 때 다음으로 제안할 도구 (순환) */
 const NEXT_TOOL: Record<ToolId, ToolId> = {
-  breath: 'gonji',
-  gonji: 'meditation',
+  breath: 'meditation',
   meditation: 'breath',
 };
 
@@ -38,8 +36,8 @@ export function nextTool(current: ToolId): ToolId {
   return NEXT_TOOL[current];
 }
 
-/** 세 도구를 모두 시도한 뒤에는 도움받을 곳을 안내한다 */
-export const MAX_RETRY_ATTEMPTS = 3;
+/** 두 도구를 모두 시도한 뒤에는 도움받을 곳을 안내한다 */
+export const MAX_RETRY_ATTEMPTS = 2;
 
 export type AfterAnswer = 'better' | 'notYet' | 'worse';
 

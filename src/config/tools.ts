@@ -1,18 +1,16 @@
 /**
  * 진정 도구 공통 상수. 박자, 길이, 패턴은 모두 여기서 조정한다.
  */
-export type ToolId = 'breath' | 'gonji' | 'meditation';
+export type ToolId = 'breath' | 'meditation';
 
 export const TOOL_LABELS: Record<ToolId, string> = {
   breath: '숨쉬기',
-  gonji: '손 곤지곤지',
   meditation: '명상',
 };
 
 export const TOOL_DESCRIPTIONS: Record<ToolId, string> = {
   breath: '원을 따라 천천히 숨을 고르세요',
-  gonji: '진동에 맞춰 두 손을 쥐었다 펴요',
-  meditation: '짧은 음성 안내로 마음을 가라앉혀요',
+  meditation: '잔잔한 음악으로 마음을 가라앉혀요',
 };
 
 // ---------- 숨쉬기 ----------
@@ -23,7 +21,7 @@ export interface BreathPatternStep {
   seconds: number;
 }
 
-export type BreathPatternId = 'relax46' | 'box' | 'calm478';
+export type BreathPatternId = 'relax35' | 'box' | 'calm367';
 
 export interface BreathPattern {
   id: BreathPatternId;
@@ -33,39 +31,39 @@ export interface BreathPattern {
 }
 
 export const BREATH_PATTERNS: Record<BreathPatternId, BreathPattern> = {
-  relax46: {
-    id: 'relax46',
-    label: '기본 4-6',
-    short: '들숨 4초 · 날숨 6초',
+  relax35: {
+    id: 'relax35',
+    label: '기본 3-5',
+    short: '들숨 3초 · 날숨 5초',
     steps: [
-      { phase: 'inhale', seconds: 4 },
-      { phase: 'exhale', seconds: 6 },
+      { phase: 'inhale', seconds: 3 },
+      { phase: 'exhale', seconds: 5 },
     ],
   },
   box: {
     id: 'box',
-    label: '박스 4-4-4-4',
-    short: '들숨 · 멈춤 · 날숨 · 멈춤 각 4초',
+    label: '박스 3-3-3-3',
+    short: '들숨 · 멈춤 · 날숨 · 멈춤 각 3초',
     steps: [
-      { phase: 'inhale', seconds: 4 },
-      { phase: 'holdIn', seconds: 4 },
-      { phase: 'exhale', seconds: 4 },
-      { phase: 'holdOut', seconds: 4 },
+      { phase: 'inhale', seconds: 3 },
+      { phase: 'holdIn', seconds: 3 },
+      { phase: 'exhale', seconds: 3 },
+      { phase: 'holdOut', seconds: 3 },
     ],
   },
-  calm478: {
-    id: 'calm478',
-    label: '4-7-8',
-    short: '들숨 4초 · 멈춤 7초 · 날숨 8초',
+  calm367: {
+    id: 'calm367',
+    label: '3-6-7',
+    short: '들숨 3초 · 멈춤 6초 · 날숨 7초',
     steps: [
-      { phase: 'inhale', seconds: 4 },
-      { phase: 'holdIn', seconds: 7 },
-      { phase: 'exhale', seconds: 8 },
+      { phase: 'inhale', seconds: 3 },
+      { phase: 'holdIn', seconds: 6 },
+      { phase: 'exhale', seconds: 7 },
     ],
   },
 };
 
-export const DEFAULT_BREATH_PATTERN: BreathPatternId = 'relax46';
+export const DEFAULT_BREATH_PATTERN: BreathPatternId = 'relax35';
 export const BREATH_DURATIONS_SEC = [60, 180] as const;
 export const DEFAULT_BREATH_DURATION_SEC = 60;
 
